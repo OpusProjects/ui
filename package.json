@@ -15,7 +15,7 @@
     "dev:gitops": "npm run dev -w unified-gitops-ui"
   },
   "devDependencies": {
-    "@playwright/test": "1.65.2",
+    "@playwright/test": "1.66.0",
     "@types/node": "^26.6.12"
   }
 }
