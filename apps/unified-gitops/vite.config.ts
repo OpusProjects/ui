@@ -39,21 +39,21 @@ export default defineConfig({
     // without publishing or rebuilding the package.
     alias: [
       {
-        find: "@opusprojects/unified-ui/style.css",
+        find: /^@opusprojects\/(ui|console)\/style\.css$/,
         replacement: fileURLToPath(
           new URL("./src/no-style.css", import.meta.url),
         ),
       },
       {
-        find: "@opusprojects/unified-ui",
+        find: "@opusprojects/ui",
         replacement: fileURLToPath(
           new URL("../../packages/ui/src/index.ts", import.meta.url),
         ),
       },
       {
-        find: "@opusprojects/unified-client",
+        find: "@opusprojects/console",
         replacement: fileURLToPath(
-          new URL("../../packages/client/src/index.ts", import.meta.url),
+          new URL("../../packages/console/src/index.ts", import.meta.url),
         ),
       },
     ],

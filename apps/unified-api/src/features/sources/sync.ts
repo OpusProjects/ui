@@ -1,5 +1,5 @@
 import { api, unwrap } from "../../api/client";
-import { countOf } from "@opusprojects/unified-ui";
+import { countOf } from "@opusprojects/ui";
 
 // What every Sync button asks: fresh data, now. A federated source (the
 // remote connector; the list and the detail say `federated`, to every key)

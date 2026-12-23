@@ -1,7 +1,6 @@
 import { Link } from "react-router";
 import {
   EmptyState,
-  Fact,
   formatBytes,
   formatCount,
   formatSpan,
@@ -9,12 +8,18 @@ import {
   Notice,
   PageHeader,
   Panel,
+  SkeletonSummary,
+  ValueList,
+  Clip,
+  detailStyles as common,
+  onOff,
+} from "@opusprojects/ui";
+import {
+  Fact,
   SecretsPanel,
   SignInPanels,
   type VaultRow,
-  SkeletonSummary,
-} from "@opusprojects/unified-ui";
-import { ValueList } from "@opusprojects/unified-ui";
+} from "@opusprojects/console";
 import type { Schemas } from "../../api/client";
 import {
   useAuth,
@@ -22,7 +27,6 @@ import {
   useProjects,
   useSettings,
 } from "../../api/queries";
-import { Clip, detailStyles as common, onOff } from "@opusprojects/unified-ui";
 import { ICONS } from "../../sections";
 
 type AuthInfo = Schemas["AuthInfo"];

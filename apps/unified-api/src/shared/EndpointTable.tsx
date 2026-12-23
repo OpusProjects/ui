@@ -1,13 +1,13 @@
 import { Link } from "react-router";
 import {
   formatCount,
-  HealthPill,
   ListName,
   ListSoft,
   ListTable,
   ListTag,
   type ListColumn,
-} from "@opusprojects/unified-ui";
+} from "@opusprojects/ui";
+import { HealthPill } from "@opusprojects/console";
 import { useEndpoints } from "../api/queries";
 import { ENDPOINT_LABELS, endpointState } from "../features/endpoints/model";
 

@@ -1,15 +1,14 @@
 import { Link } from "react-router";
 import {
   formatCount,
-  HealthPill,
   ListName,
   ListSoft,
   ListTable,
   ListTag,
   LiveAge,
   type ListColumn,
-} from "@opusprojects/unified-ui";
-import { cachedHealth } from "@opusprojects/unified-client";
+} from "@opusprojects/ui";
+import { HealthPill, cachedHealth } from "@opusprojects/console";
 import { useSources } from "../api/queries";
 
 // A set of sources by name, each with its health, size and data age, and a

@@ -1,26 +1,28 @@
 import {
   CardGrid,
   EmptyState,
-  Fact,
   formatCount,
-  HealthSummary,
   Notice,
-  orderOptions,
   PageHeader,
-  ResourceCard,
   SkeletonGrid,
   SkeletonSummary,
   useRememberedCount,
-} from "@opusprojects/unified-ui";
+  pageStyles as styles,
+} from "@opusprojects/ui";
+import {
+  Fact,
+  HealthSummary,
+  orderOptions,
+  ResourceCard,
+  ListToolbar,
+  useListFilter,
+} from "@opusprojects/console";
 import type { Schemas } from "../../api/client";
 import { Link } from "react-router";
 import { ExternalLink } from "lucide-react";
 import { useEndpoints } from "../../api/queries";
 import { ENDPOINT_LABELS, endpointState } from "./model";
-import { ListToolbar } from "@opusprojects/unified-ui";
-import { useListFilter } from "@opusprojects/unified-client";
 import { ICONS } from "../../sections";
-import { pageStyles as styles } from "@opusprojects/unified-ui";
 
 type Endpoint = Schemas["EndpointInfo"];
 

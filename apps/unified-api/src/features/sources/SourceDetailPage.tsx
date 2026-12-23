@@ -5,21 +5,17 @@ import {
   CopyButton,
   countOf,
   EmptyState,
-  Fact,
   formatBytes,
   formatCount,
   formatEvery,
   formatSpan,
   FormatSwitch,
-  FreshnessMeter,
-  HealthPill,
   LinesView,
   LiveAge,
   Notice,
   PageHeader,
   Pagination,
   Panel,
-  RunHistory,
   Schedule,
   SearchField,
   SegmentedSwitch,
@@ -27,9 +23,18 @@ import {
   SkeletonSummary,
   useFormat,
   usePagination,
-} from "@opusprojects/unified-ui";
-import { ValueList } from "@opusprojects/unified-ui";
-import { cachedHealth } from "@opusprojects/unified-client";
+  ValueList,
+  DetailTitle,
+  detailStyles as common,
+  RunButton,
+} from "@opusprojects/ui";
+import {
+  Fact,
+  FreshnessMeter,
+  HealthPill,
+  RunHistory,
+  cachedHealth,
+} from "@opusprojects/console";
 import { syncNow } from "./sync";
 import {
   useEndpoints,
@@ -40,8 +45,6 @@ import {
   useSourceHosts,
   useSources,
 } from "../../api/queries";
-import { DetailTitle, detailStyles as common } from "@opusprojects/unified-ui";
-import { RunButton } from "@opusprojects/unified-ui";
 import { instanceName } from "../../shared/instances";
 import { EndpointTable } from "../../shared/EndpointTable";
 import { SourceTable } from "../../shared/SourceTable";

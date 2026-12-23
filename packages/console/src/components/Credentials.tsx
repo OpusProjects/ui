@@ -2,21 +2,26 @@ import type { ReactNode } from "react";
 import { Link } from "react-router";
 import type { UseQueryResult } from "@tanstack/react-query";
 import {
+  Panel,
+  ValueList,
+  detailStyles as detail,
+  ListName,
+  ListSoft,
+  ListTable,
+  type ListColumn,
+  formatSpan,
+  pageStyles as commonStyles,
+} from "@opusprojects/ui";
+import {
   CREDENTIAL_LABELS,
   credentialHealth,
   credentialOrigin,
   type CredentialSource,
-} from "@opusprojects/unified-client";
+} from "../lib/credentials";
 import { Fact, HealthPill, ResourceCard } from "./Health";
-import { Panel } from "./Page";
-import { ValueList } from "./Detail";
-import detail from "./Detail.module.css";
 import { ListPage } from "./ListPage";
-import { ListName, ListSoft, ListTable, type ListColumn } from "./ListTable";
-import { formatSpan } from "../lib/format";
-import commonStyles from "./Common.module.css";
 
-// What every unified-* app's credentials have in common. Who USES one
+// What every app's credentials have in common. Who USES one
 // differs (sources there, applications here), and so does how one is named,
 // so each app passes a `view` that says both.
 export interface CredentialLike extends CredentialSource {
@@ -322,9 +327,9 @@ export interface DeprecatedSecrets {
   cache_ttl_seconds?: number | null;
   vault?: { address: string } | null;
   // True when config.yaml still has the `secrets:` block that Vault
-  // credentials replace. Absent from an older instance (unified-api 0.36,
-  // unified-gitops 0.3), where that block is the normal setup, not a
-  // deprecated one: only `true` calls it deprecated.
+  // credentials replace. Absent from an older instance, where
+  // that block is the normal setup, not a deprecated one: only `true` calls
+  // it deprecated.
   deprecated?: boolean | null;
 }
 

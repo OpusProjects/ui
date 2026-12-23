@@ -5,7 +5,7 @@
 FROM node:26-alpine AS build
 WORKDIR /src
 COPY package.json package-lock.json tsconfig.base.json ./
-COPY packages/client/package.json packages/client/
+COPY packages/console/package.json packages/console/
 COPY packages/ui/package.json packages/ui/
 COPY apps/unified-api/package.json apps/unified-api/
 COPY apps/unified-gitops/package.json apps/unified-gitops/

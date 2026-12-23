@@ -1,5 +1,7 @@
-import { describeUsers } from "@opusprojects/unified-client";
-import { credentialState as stateOf } from "@opusprojects/unified-ui";
+import {
+  describeUsers,
+  credentialState as stateOf,
+} from "@opusprojects/console";
 import type { Schemas } from "../../api/client";
 
 type Credential = Schemas["CredentialInfo"];

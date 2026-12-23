@@ -1,7 +1,7 @@
-import { createApi } from "@opusprojects/unified-client";
+import { createApi } from "@opusprojects/console";
 import type { components, paths } from "./schema";
 
-export { unwrap } from "@opusprojects/unified-client";
+export { unwrap } from "@opusprojects/console";
 
 export type Schemas = components["schemas"];
 

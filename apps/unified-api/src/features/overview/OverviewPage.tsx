@@ -1,18 +1,16 @@
 import type { ReactNode } from "react";
 import { Link } from "react-router";
+import { formatCount, Notice, PageHeader } from "@opusprojects/ui";
 import {
   AreaCard,
   AreaCardSkeleton,
   AreaGrid,
   countStates as count,
   Fact,
-  formatCount,
   InstancePanel,
   LiveSpan,
   NeedsAttention,
-  Notice,
   OverviewColumns,
-  PageHeader,
   perMinuteText,
   RatePanel,
   RequestsPanel,
@@ -20,8 +18,10 @@ import {
   type RatePart,
   useRatePerMinute,
   useRequestsPerMinute,
-} from "@opusprojects/unified-ui";
-import { cachedHealth, select, useMetrics } from "@opusprojects/unified-client";
+  cachedHealth,
+  select,
+  useMetrics,
+} from "@opusprojects/console";
 import {
   useAuth,
   useConnectors,

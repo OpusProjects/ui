@@ -4,7 +4,7 @@ import {
   SiteSearch,
   quickSearchStyles as styles,
   type SearchSection,
-} from "@opusprojects/unified-ui";
+} from "@opusprojects/ui";
 import { api, unwrap, type Schemas } from "../api/client";
 
 type Found = Schemas["FoundHost"];

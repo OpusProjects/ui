@@ -1,7 +1,11 @@
 import type { ReactNode } from "react";
-import { RunButton } from "./RunButton";
-import { useConfirm, type ConfirmRequest } from "./Modal";
-import { countOf, formatCount } from "../lib/format";
+import {
+  RunButton,
+  useConfirm,
+  type ConfirmRequest,
+  countOf,
+  formatCount,
+} from "@opusprojects/ui";
 
 // How many run at once: enough to finish a page of items quickly, few
 // enough that one click does not start every connector (SSH sweeps

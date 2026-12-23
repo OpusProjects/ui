@@ -13,8 +13,8 @@
     "isolatedModules": true,
     "verbatimModuleSyntax": true,
     "paths": {
-      "@opusprojects/unified-ui": ["./packages/ui/src/index.ts"],
-      "@opusprojects/unified-client": ["./packages/client/src/index.ts"]
+      "@opusprojects/ui": ["./packages/ui/src/index.ts"],
+      "@opusprojects/console": ["./packages/console/src/index.ts"]
     }
   }
 }

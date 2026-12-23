@@ -16,6 +16,6 @@ of the menu.
 ## Sessions and CSRF
 
 A signed-in browser authenticates by cookie, so every write carries the session's CSRF token. The
-`session` middleware in `@opusprojects/unified-client` fetches it from `GET /api/v1/auth` on the
+`session` middleware in `@opusprojects/console` fetches it from `GET /api/v1/auth` on the
 first write, and retries a write once if it was refused for CSRF (the session changed in another
 tab). Reads never carry it.

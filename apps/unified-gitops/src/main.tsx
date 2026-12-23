@@ -1,5 +1,7 @@
+import "@opusprojects/ui/style.css";
+import "@opusprojects/console/style.css";
 import { Route } from "react-router";
-import { startApp } from "@opusprojects/unified-ui";
+import { startApp } from "@opusprojects/console";
 import { NameSearch } from "./shared/NameSearch";
 import { ICONS } from "./sections";
 import { useApiIndex, useAuth } from "./api/queries";
@@ -16,7 +18,6 @@ import { ProjectDetailPage } from "./features/projects/ProjectDetailPage";
 import { ProjectsPage } from "./features/projects/ProjectsPage";
 import { ScriptDetailPage } from "./features/scripts/ScriptDetailPage";
 import { ScriptsPage } from "./features/scripts/ScriptsPage";
-import "@opusprojects/unified-ui/style.css";
 
 startApp({
   product: "unified-gitops",

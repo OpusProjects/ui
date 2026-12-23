@@ -1,6 +1,6 @@
-import type { HealthState } from "@opusprojects/unified-client";
+import { countOf, formatCount } from "@opusprojects/ui";
+import type { HealthState } from "@opusprojects/console";
 import type { Schemas } from "../../api/client";
-import { countOf, formatCount } from "@opusprojects/unified-ui";
 
 // How connectors are judged and described, shared by their list, their own
 // page and a project's page, so a card and the page it opens never disagree.

@@ -3,9 +3,9 @@
 Components and apps use the CSS variables in `packages/ui/src/theme.css` (`--uu-*`) rather than
 literal colors. Light and dark follow the system setting; `data-theme="light"` or `"dark"` on
 `<html>` forces one, which is what the theme switch does (`chooseTheme` in
-`@opusprojects/unified-client`, remembered in the browser).
+`@opusprojects/ui`, remembered in the browser).
 
-Every periodic task is shown in one of four states, from `packages/client/src/health.ts`:
+Every periodic task is shown in one of four states, from `packages/console/src/lib/health.ts`:
 
 | State   | Meaning                                                      |
 | ------- | ------------------------------------------------------------ |

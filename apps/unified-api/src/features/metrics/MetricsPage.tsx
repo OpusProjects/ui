@@ -1,30 +1,28 @@
 import {
   countOf,
   formatCount,
-  MetricsPage as Page,
-} from "@opusprojects/unified-ui";
-import {
   BarList,
   KpiRow,
-  MetricsRow,
   Panel,
-  ProcessPanels,
-  RouteTable,
   StatTile,
   compact,
+  type Bar,
+} from "@opusprojects/ui";
+import {
+  MetricsPage as Page,
+  MetricsRow,
+  ProcessPanels,
+  RouteTable,
   milliseconds,
   useRequestsPerMinute,
   TrafficPanels,
   formatDuration,
-  type Bar,
-} from "@opusprojects/unified-ui";
-import {
   histogramQuantile,
   select,
   sum,
   type Sample,
   type Scrape,
-} from "@opusprojects/unified-client";
+} from "@opusprojects/console";
 import { ICONS } from "../../sections";
 
 export function MetricsPage() {

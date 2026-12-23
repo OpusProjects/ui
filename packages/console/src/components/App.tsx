@@ -12,10 +12,11 @@ import {
 import { BookOpen, LogOut } from "lucide-react";
 import {
   applyStoredTheme,
-  useMetricsSampler,
-} from "@opusprojects/unified-client";
-import { AppShell, RailItem } from "./AppShell";
-import { ThemeSwitch } from "./ThemeSwitch";
+  AppShell,
+  RailItem,
+  ThemeSwitch,
+} from "@opusprojects/ui";
+import { useMetricsSampler } from "../lib/metrics";
 
 // One entry of the menu, and the page at its path.
 export interface AppSection {

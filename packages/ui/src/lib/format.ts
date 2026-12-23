@@ -31,10 +31,8 @@ export function formatEvery(seconds: number | null | undefined): string | null {
   return seconds == null ? null : `every ${formatSpan(seconds)}`;
 }
 
-// Counts are worded in the client package, whose describeUsers says them
-// too (it cannot import from here: this package depends on it). Re-exported
-// so every component keeps importing its wording from this one file.
-export { countOf, formatCount } from "@opusprojects/unified-client";
+// Re-exported so every component imports its wording from this one file.
+export { countOf, formatCount } from "./count";
 
 // A cron expression (UTC, with an optional seconds field first) in words,
 // as an interval reads: "every 2h", "daily at 04:15 UTC", "Mon–Fri at 06:00

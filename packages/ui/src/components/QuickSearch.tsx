@@ -7,7 +7,7 @@ import { countOf, formatCount } from "../lib/format";
 
 // The classes a result is drawn with (name, nameRow, detail), so every
 // app's results read alike whatever they show.
-export { styles as quickSearchStyles };
+export const quickSearchStyles: Readonly<Record<string, string>> = styles;
 
 export interface QuickSearchProps<T> {
   // "Find a host": the menu's button and the dialog's title.

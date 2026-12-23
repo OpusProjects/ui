@@ -3,26 +3,29 @@ import { Link } from "react-router";
 import { ExternalLink } from "lucide-react";
 import type { UseQueryResult } from "@tanstack/react-query";
 import {
+  Panel,
+  detailStyles as detail,
+  RunButton,
+  LiveAge,
+  formatCount,
+  formatEvery,
+  formatSpan,
+  Schedule,
+  pageStyles as styles,
+} from "@opusprojects/ui";
+import {
   PROJECT_LABELS,
   commitPage,
   repositoryName,
   repositoryPage,
-  taskHealth,
   withoutCredentials,
-  type SyncHealth,
-} from "@opusprojects/unified-client";
+} from "../lib/git";
+import { taskHealth, type SyncHealth } from "../lib/health";
 import { Fact, HealthPill, ResourceCard } from "./Health";
-import { Panel } from "./Page";
-import detail from "./Detail.module.css";
 import { ListPage } from "./ListPage";
 import { RunAllButton } from "./RunAllButton";
-import { RunButton } from "./RunButton";
-import { LiveAge } from "./LiveAge";
-import { formatCount, formatEvery, formatSpan } from "../lib/format";
-import { Schedule } from "./Detail";
-import styles from "./Common.module.css";
 
-// What every unified-* app's git projects have in common. How one is named,
+// What every app's git projects have in common. How one is named,
 // and the route that pulls it, differ: each app passes a `view` and `pull`.
 export interface ProjectLike {
   git_url: string;

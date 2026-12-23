@@ -1,7 +1,9 @@
+import "@opusprojects/ui/style.css";
+import "@opusprojects/console/style.css";
 import { useEffect } from "react";
 import { useQueryClient } from "@tanstack/react-query";
 import { Navigate, Route } from "react-router";
-import { startApp } from "@opusprojects/unified-ui";
+import { startApp } from "@opusprojects/console";
 import { HostSearch } from "./shared/HostSearch";
 import { ICONS } from "./sections";
 import { topologyQuery, useApiIndex, useAuth } from "./api/queries";
@@ -19,7 +21,6 @@ import { ProjectsPage } from "./features/projects/ProjectsPage";
 import { SourceDetailPage } from "./features/sources/SourceDetailPage";
 import { SourcesPage } from "./features/sources/SourcesPage";
 import { TopologyPage } from "./features/topology/TopologyPage";
-import "@opusprojects/unified-ui/style.css";
 
 startApp({
   product: "unified-api",

@@ -1,12 +1,17 @@
-import { countOf, formatCount } from "../lib/format";
+import {
+  countOf,
+  formatCount,
+  ListSoft,
+  ListTable,
+  type ListColumn,
+  LiveAge,
+  detailStyles as detail,
+} from "@opusprojects/ui";
 import { HealthPill } from "./Health";
-import { ListSoft, ListTable, type ListColumn } from "./ListTable";
-import { LiveAge } from "./LiveAge";
 import { formatDuration } from "./Metrics";
 import { Commit } from "./Projects";
-import detail from "./Detail.module.css";
 
-// One run as both apps report it (RunInfo): a source's sync or a project's
+// One run as every service reports it (RunInfo): a source's sync or a project's
 // pull. The fields a kind does not have are absent.
 export interface RunLike {
   started_at: number;
@@ -76,7 +81,7 @@ const startedAt = (unixSeconds: number) =>
   `${new Date(unixSeconds * 1000).toISOString().replace("T", " ").slice(0, 19)} UTC`;
 
 // A source's last syncs or a project's last pulls, newest first: what the
-// health above them sums up, one row per run. The same table in both apps.
+// health above them sums up, one row per run. The same table in every app.
 // An instance older than the history has no `history` in its answer: the
 // callers show no panel at all then, rather than one saying "no syncs"
 // beside a recent last success.

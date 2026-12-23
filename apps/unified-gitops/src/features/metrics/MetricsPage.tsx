@@ -1,27 +1,28 @@
-import { formatCount, MetricsPage as Page } from "@opusprojects/unified-ui";
 import {
+  formatCount,
   DataTable,
-  HealthPill,
   KpiRow,
   LineChart,
-  MetricsRow,
   Panel,
-  ProcessPanels,
   StatTile,
   compact,
   formatSpan,
-  milliseconds,
   pageStyles as styles,
   type Column,
-} from "@opusprojects/unified-ui";
+} from "@opusprojects/ui";
 import {
+  MetricsPage as Page,
+  HealthPill,
+  MetricsRow,
+  ProcessPanels,
+  milliseconds,
   histogramQuantile,
   rate,
   select,
   sum,
   type Sample,
   type Scrape,
-} from "@opusprojects/unified-client";
+} from "@opusprojects/console";
 import { ICONS } from "../../sections";
 
 const PREFIX = "unified_gitops";

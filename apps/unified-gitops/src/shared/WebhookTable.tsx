@@ -1,12 +1,12 @@
 import { Link } from "react-router";
 import {
-  HealthPill,
   ListName,
   ListSoft,
   ListTable,
   LiveAge,
   type ListColumn,
-} from "@opusprojects/unified-ui";
+} from "@opusprojects/ui";
+import { HealthPill } from "@opusprojects/console";
 import type { Schemas } from "../api/client";
 import { useWebhooks } from "../api/queries";
 import {

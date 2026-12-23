@@ -1,7 +1,7 @@
 import { useEffect, useId, useLayoutEffect, useRef, useState } from "react";
 import { ArrowUpDown, Check, ChevronDown } from "lucide-react";
-import type { ListOrder } from "@opusprojects/unified-client";
-import page from "./Page.module.css";
+import { frameStyles as page } from "@opusprojects/ui";
+import type { ListOrder } from "../lib/listFilter";
 import styles from "./ListToolbar.module.css";
 
 export interface OrderOption {

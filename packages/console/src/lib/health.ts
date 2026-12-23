@@ -1,8 +1,8 @@
-// The health vocabulary every unified-* API shares.
+// The health vocabulary every service API shares.
 //
-// Both unified-api and unified-gitops report periodic work through the same
-// `sync_health` object; this module turns it into one of four states so every
-// screen colors and words them identically.
+// Every service reports periodic work through the same `sync_health` object;
+// this module turns it into one of four states so every screen colors and
+// words them identically.
 
 export type HealthState = "fresh" | "stale" | "failing" | "pending";
 

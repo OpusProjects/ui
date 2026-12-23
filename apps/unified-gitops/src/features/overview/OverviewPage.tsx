@@ -1,5 +1,6 @@
 import type { ReactNode } from "react";
 import { Link } from "react-router";
+import { Notice, PageHeader } from "@opusprojects/ui";
 import {
   AreaCard,
   AreaCardSkeleton,
@@ -7,9 +8,7 @@ import {
   Fact,
   InstancePanel,
   NeedsAttention,
-  Notice,
   OverviewColumns,
-  PageHeader,
   RatePanel,
   countStates,
   perMinuteText,
@@ -17,12 +16,10 @@ import {
   useRatePerMinute,
   type Issue,
   type RatePart,
-} from "@opusprojects/unified-ui";
-import {
   CREDENTIAL_LABELS,
   PROJECT_LABELS,
   taskHealth,
-} from "@opusprojects/unified-client";
+} from "@opusprojects/console";
 import {
   useApis,
   useAuth,

@@ -1,7 +1,6 @@
 import { Link, useParams } from "react-router";
 import {
   EmptyState,
-  HealthPill,
   ListName,
   ListSoft,
   ListTable,
@@ -10,16 +9,20 @@ import {
   PageHeader,
   Panel,
   SkeletonSummary,
-} from "@opusprojects/unified-ui";
+  DetailTitle,
+} from "@opusprojects/ui";
+import {
+  HealthPill,
+  CredentialOverview,
+  CREDENTIAL_LABELS,
+} from "@opusprojects/console";
 import type { Schemas } from "../../api/client";
 import { useCredentials } from "../../api/queries";
-import { CredentialOverview, DetailTitle } from "@opusprojects/unified-ui";
 import { ICONS } from "../../sections";
 import { ActionTable } from "../../shared/ActionTable";
 import { WebhookTable } from "../../shared/WebhookTable";
 import { ProjectTable } from "../../shared/ProjectTable";
 import { credentialState, credentialUsers, usedBy } from "./model";
-import { CREDENTIAL_LABELS } from "@opusprojects/unified-client";
 
 type Credential = Schemas["CredentialInfo"];
 

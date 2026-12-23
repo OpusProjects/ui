@@ -10,16 +10,16 @@ export default defineConfig({
       entry: "src/index.ts",
       formats: ["es"],
       fileName: "index",
-      cssFileName: "unified-ui",
+      cssFileName: "ui",
     },
     rollupOptions: {
       external: [
         "react",
         "react-dom",
+        "react-router",
         "react/jsx-runtime",
         "lucide-react",
         "@tanstack/react-query",
-        "@opusprojects/unified-client",
         /^@fontsource\//,
       ],
     },

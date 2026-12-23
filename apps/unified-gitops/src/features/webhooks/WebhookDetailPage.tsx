@@ -1,8 +1,6 @@
 import { Link, useParams } from "react-router";
 import {
   EmptyState,
-  Fact,
-  HealthPill,
   ListSoft,
   ListTable,
   LiveAge,
@@ -13,15 +11,13 @@ import {
   SkeletonSummary,
   formatSpan,
   type ListColumn,
-} from "@opusprojects/unified-ui";
-import {
   DetailTitle,
   ValueList,
   detailStyles as common,
-} from "@opusprojects/unified-ui";
+} from "@opusprojects/ui";
+import { Fact, HealthPill, ApiError } from "@opusprojects/console";
 import type { Schemas } from "../../api/client";
 import { useWebhook } from "../../api/queries";
-import { ApiError } from "@opusprojects/unified-client";
 import { ICONS } from "../../sections";
 import { credentialLinks } from "../../shared/ActionFacts";
 import { authText, labelsText } from "../../shared/runs";

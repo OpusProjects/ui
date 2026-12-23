@@ -20,7 +20,7 @@ interface AppShellProps {
   children: ReactNode;
 }
 
-// The frame every unified-* product shares: a rail naming the product and its
+// The frame every product shares: a rail naming the product and its
 // version, the product's own navigation, and the page.
 export function AppShell({
   product,

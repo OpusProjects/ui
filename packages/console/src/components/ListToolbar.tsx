@@ -1,7 +1,8 @@
 import { useRef, type ReactNode } from "react";
 import { List } from "lucide-react";
-import { Button, SearchField } from "./Page";
-import type { HealthState, ListOrder } from "@opusprojects/unified-client";
+import { Button, SearchField } from "@opusprojects/ui";
+import type { HealthState } from "../lib/health";
+import type { ListOrder } from "../lib/listFilter";
 import { OrderMenu, type OrderOption } from "./OrderMenu";
 import styles from "./ListToolbar.module.css";
 

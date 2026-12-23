@@ -1,18 +1,18 @@
 import { Link, useParams } from "react-router";
 import {
   EmptyState,
-  Fact,
-  HealthPill,
   LinesView,
   Notice,
   PageHeader,
   Panel,
   SkeletonSummary,
   formatSpan,
-} from "@opusprojects/unified-ui";
+  DetailTitle,
+  detailStyles as common,
+} from "@opusprojects/ui";
+import { Fact, HealthPill } from "@opusprojects/console";
 import type { Schemas } from "../../api/client";
 import { useConnector } from "../../api/queries";
-import { DetailTitle, detailStyles as common } from "@opusprojects/unified-ui";
 import { ICONS } from "../../sections";
 import { SourceTable } from "../../shared/SourceTable";
 import {

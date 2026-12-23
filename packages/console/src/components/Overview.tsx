@@ -1,20 +1,22 @@
 import type { ReactNode } from "react";
 import { ExternalLink } from "lucide-react";
 import {
-  HEALTH_ORDER,
-  rate,
-  useMetrics,
-  type HealthState,
-} from "@opusprojects/unified-client";
-import { compact, LineChart, type Series } from "./Charts";
-import { lift } from "./Lift";
-import { useNow } from "./LiveAge";
-import { Panel } from "./Page";
-import { formatCount, formatSpan } from "../lib/format";
+  compact,
+  LineChart,
+  type Series,
+  lift,
+  useNow,
+  Panel,
+  formatCount,
+  formatSpan,
+  skeletonStyles as skeleton,
+} from "@opusprojects/ui";
+import { HEALTH_ORDER, type HealthState } from "../lib/health";
+import { rate } from "../lib/prometheus";
+import { useMetrics } from "../lib/metrics";
 import styles from "./Overview.module.css";
-import skeleton from "./Skeleton.module.css";
 
-// The pieces of a unified-* front page: one card per area with how many of
+// The pieces of an app's front page: one card per area with how many of
 // its items are healthy, the list of what needs a person, and the traffic
 // this instance received. Each app decides what its areas and issues are;
 // these decide how they look, so every app's Overview reads alike.
@@ -72,7 +74,7 @@ export function AreaCard({
   empty?: string;
   // What the healthy ones are, said of several ("Working", not a pill's
   // "Resolves"). Defaults to the area's own healthy label. Capitalized, as
-  // every status word in both apps is.
+  // every status word in every app is.
   goodWord?: string;
 }) {
   const total = HEALTH_ORDER.reduce((sum, state) => sum + counts[state], 0);

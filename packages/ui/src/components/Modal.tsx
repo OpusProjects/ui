@@ -14,7 +14,7 @@ import { X } from "lucide-react";
 import { Button } from "./Page";
 import styles from "./Modal.module.css";
 
-// The one dialog of both apps: centred over the page, a title with the way
+// The one dialog of every app: centred over the page, a title with the way
 // out beside it, Escape and a click outside to close, Tab kept inside, and
 // focus handed back to whatever opened it. Search and confirmations are
 // built on it, so they look and behave as one.

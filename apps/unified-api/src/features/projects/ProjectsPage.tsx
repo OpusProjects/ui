@@ -1,4 +1,4 @@
-import { ProjectsPage as Page } from "@opusprojects/unified-ui";
+import { ProjectsPage as Page } from "@opusprojects/console";
 import type { Schemas } from "../../api/client";
 import { useProjects } from "../../api/queries";
 import { ICONS } from "../../sections";
