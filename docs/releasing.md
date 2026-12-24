@@ -10,7 +10,9 @@ changelog line or tag is ever typed by hand, and nothing is built or published f
 - [Correcting a merged title](#correcting-a-merged-title)
 - [Forcing a specific version](#forcing-a-specific-version)
 - [When the release PR has no checks](#when-the-release-pr-has-no-checks)
-- [How unified-api and unified-gitops pick it up](#how-unified-api-and-unified-gitops-pick-it-up)
+- [The packages of a release](#the-packages-of-a-release)
+- [When a release has no packages](#when-a-release-has-no-packages)
+- [How an app picks up a release](#how-an-app-picks-up-a-release)
 
 ---
 
@@ -23,14 +25,14 @@ feature PR ──squash──▶ main ──▶ release-please updates the open 
                                               │
                            you merge it ──────┘
                                               ▼
-                     tag vX.Y.Z + GitHub Release
+                     tag vX.Y.Z + GitHub Release ──▶ both packages attached
 ```
 
 1. Every pull request merged into `main` has a Conventional Commit title
    (`feat: ...`, `fix: ...`); see [CONTRIBUTING.md](../CONTRIBUTING.md).
 2. After each merge, the **Release** workflow (`.github/workflows/release.yml`)
    runs release-please. It keeps **one** pull request open, titled
-   `chore: release vX.Y.Z`, that bumps the four `package.json` files and `package-lock.json`, adds the
+   `chore: release vX.Y.Z`, that bumps both packages and `package-lock.json`, adds the
    section for that version at the top of `CHANGELOG.md`, and updates
    `.release-please-manifest.json`.
 3. That open pull request is the "unreleased" list: its diff shows exactly what
@@ -38,7 +40,7 @@ feature PR ──squash──▶ main ──▶ release-please updates the open 
    same workflow then runs CI on it (see [below](#when-the-release-pr-has-no-checks)).
 4. **Merging it is the release.** Squash-merge it once its checks are green; the
    workflow then creates the tag `vX.Y.Z` and the GitHub Release titled `vX.Y.Z`, with the CHANGELOG
-   section as its notes. The ui repository publishes no image of its own.
+   section as its notes, and attaches the two packages to it.
 
 Never create a tag or a GitHub Release by hand: the next release PR would not
 know about it, and a hand-made release is authored by a person rather than the
@@ -143,11 +145,47 @@ gh workflow run ci.yaml --ref release-please--branches--main
 
 ---
 
-## How unified-api and unified-gitops pick it up
+## The packages of a release
 
-ui is versioned on its own; each tool builds a pinned ui version into its image.
+Each release carries `@opusprojects/ui` and `@opusprojects/console` as files, both with the version of the tag.
 
-That pin is `UI_REF` in the tool's `docker/Dockerfile`. A new ui release
-reaches users when a unified-api or unified-gitops release bumps that pin in a
-`build:` pull request, so a UI change that needs a newer API route ships
-together with the API that has it.
+| File                             | Package                 |
+| -------------------------------- | ----------------------- |
+| `opusprojects-ui-X.Y.Z.tgz`      | `@opusprojects/ui`      |
+| `opusprojects-console-X.Y.Z.tgz` | `@opusprojects/console` |
+
+- The `packages` job of `release.yml` builds them from the tag, once the release exists
+- `@opusprojects/console` asks for exactly the `@opusprojects/ui` of its own version, so an app has one copy
+- A file that is already in the release is never replaced: lockfiles hold its hash
+
+`npm run build:packages && npm run pack:packages` writes the same two files to `release/`, to try a change in
+an app before releasing it.
+
+---
+
+## When a release has no packages
+
+A failed `packages` job leaves the release without one file or both, and running it again adds what is missing.
+
+Re-run the failed job from the Actions tab (**Re-run failed jobs**). Re-running every job does not do it,
+since the release then already exists and the job is skipped; in that case name the release:
+
+```bash
+gh workflow run release.yml --ref main -f tag=vX.Y.Z
+```
+
+---
+
+## How an app picks up a release
+
+An app installs both files by their address, always at the same version, and its lockfile pins their content.
+
+```json
+"dependencies": {
+  "@opusprojects/console": "https://github.com/OpusProjects/ui/releases/download/vX.Y.Z/opusprojects-console-X.Y.Z.tgz",
+  "@opusprojects/ui": "https://github.com/OpusProjects/ui/releases/download/vX.Y.Z/opusprojects-ui-X.Y.Z.tgz"
+}
+```
+
+Change the version in both addresses and run `npm install`. A new release reaches users when a release of the
+app does, so a change here that needs a newer API route ships together with the API that has it.
