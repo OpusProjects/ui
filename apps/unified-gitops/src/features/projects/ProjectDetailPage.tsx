@@ -6,11 +6,10 @@ import {
   Notice,
   PageHeader,
   Panel,
-  ProjectOverview,
   RunButton,
-  RunHistory,
   SkeletonSummary,
-} from "@opusprojects/unified-ui";
+} from "@opusprojects/ui";
+import { ProjectOverview, RunHistory } from "@opusprojects/console";
 import type { Schemas } from "../../api/client";
 import { useProjects } from "../../api/queries";
 import { ICONS } from "../../sections";

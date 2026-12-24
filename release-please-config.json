@@ -74,7 +74,7 @@
         },
         {
           "type": "json",
-          "path": "packages/client/package.json",
+          "path": "packages/console/package.json",
           "jsonpath": "$.version"
         },
         {
@@ -95,7 +95,7 @@
         {
           "type": "json",
           "path": "package-lock.json",
-          "jsonpath": "$.packages[\"packages/client\"].version"
+          "jsonpath": "$.packages[\"packages/console\"].version"
         },
         {
           "type": "json",

@@ -3,16 +3,14 @@ import { Link, useParams } from "react-router";
 import {
   DetailTitle,
   EmptyState,
-  Fact,
-  HealthPill,
   Notice,
   PageHeader,
   Panel,
   SkeletonSummary,
   ValueList,
   detailStyles as common,
-} from "@opusprojects/unified-ui";
-import { ApiError } from "@opusprojects/unified-client";
+} from "@opusprojects/ui";
+import { Fact, HealthPill, ApiError } from "@opusprojects/console";
 import type { Schemas } from "../../api/client";
 import { useApi } from "../../api/queries";
 import { ICONS } from "../../sections";

@@ -1,10 +1,6 @@
 import { useState } from "react";
 import { Monitor, Moon, Sun } from "lucide-react";
-import {
-  chooseTheme,
-  storedTheme,
-  type Theme,
-} from "@opusprojects/unified-client";
+import { chooseTheme, storedTheme, type Theme } from "../lib/theme";
 import styles from "./ThemeSwitch.module.css";
 
 const OPTIONS: { value: Theme; label: string; icon: typeof Sun }[] = [
@@ -14,7 +10,7 @@ const OPTIONS: { value: Theme; label: string; icon: typeof Sun }[] = [
 ];
 
 // Three icons side by side, the chosen one filled. What a choice does, and
-// where it is remembered, lives with the stored theme in unified-client.
+// where it is remembered, is in lib/theme.
 export function ThemeSwitch() {
   const [theme, setTheme] = useState<Theme>(storedTheme);
   const choose = (next: Theme) => {

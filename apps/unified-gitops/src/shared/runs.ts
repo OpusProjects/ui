@@ -1,5 +1,5 @@
-import type { HealthState } from "@opusprojects/unified-client";
-import { countOf, formatCount } from "@opusprojects/unified-ui";
+import { countOf, formatCount } from "@opusprojects/ui";
+import type { HealthState } from "@opusprojects/console";
 import { api, unwrap, type Schemas } from "../api/client";
 
 export type Run = Schemas["Run"];

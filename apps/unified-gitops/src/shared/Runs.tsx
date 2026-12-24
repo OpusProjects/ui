@@ -3,8 +3,6 @@ import { FlaskConical, ListTree, Play } from "lucide-react";
 import {
   Button,
   CodeView,
-  Fact,
-  HealthPill,
   LinesView,
   ListSoft,
   ListTable,
@@ -14,10 +12,10 @@ import {
   RunButton,
   ValueList,
   detailStyles as common,
-  formatDuration,
   useConfirm,
   type ListColumn,
-} from "@opusprojects/unified-ui";
+} from "@opusprojects/ui";
+import { Fact, HealthPill, formatDuration } from "@opusprojects/console";
 import {
   DRY_LABELS,
   NOT_BY_HAND,

@@ -1,4 +1,4 @@
-import { CredentialsPage as Page } from "@opusprojects/unified-ui";
+import { CredentialsPage as Page } from "@opusprojects/console";
 import type { Schemas } from "../../api/client";
 import { useCredentials } from "../../api/queries";
 import { ICONS } from "../../sections";

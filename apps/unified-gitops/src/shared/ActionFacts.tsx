@@ -1,10 +1,10 @@
 import { Link } from "react-router";
 import {
-  Fact,
   ValueList,
   detailStyles as common,
   formatSpan,
-} from "@opusprojects/unified-ui";
+} from "@opusprojects/ui";
+import { Fact } from "@opusprojects/console";
 import type { Schemas } from "../api/client";
 import { labelsText, onText } from "./runs";
 

@@ -1,5 +1,5 @@
 /*
- * Design tokens for every unified-* UI.
+ * Design tokens for every app.
  *
  * Apps never hard-code a color or a size: they use these variables, so a
  * product can be rethemed (or a dark mode fixed) in one place. The palette is

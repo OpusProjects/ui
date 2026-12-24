@@ -1,0 +1,52 @@
+{
+  "name": "@opusprojects/console",
+  "version": "0.8.0",
+  "description": "What admin apps share on top of @opusprojects/ui: the app shell, list pages, health, metrics and the API session",
+  "license": "Apache-2.0",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/OpusProjects/ui.git",
+    "directory": "packages/console"
+  },
+  "type": "module",
+  "files": [
+    "dist"
+  ],
+  "sideEffects": [
+    "**/*.css"
+  ],
+  "main": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "default": "./dist/index.js"
+    },
+    "./style.css": "./dist/console.css"
+  },
+  "scripts": {
+    "build": "vite build && tsc -p tsconfig.build.json",
+    "typecheck": "tsc -p tsconfig.json --noEmit"
+  },
+  "peerDependencies": {
+    "@opusprojects/ui": "0.8.0",
+    "@tanstack/react-query": "^5.0.0",
+    "react": "^19.0.0",
+    "react-dom": "^19.0.0",
+    "react-router": "^8.5.5"
+  },
+  "dependencies": {
+    "lucide-react": "^1.87.0",
+    "openapi-fetch": "^0.17.0"
+  },
+  "devDependencies": {
+    "@tanstack/react-query": "^5.108.7",
+    "@types/react": "^19.3.4",
+    "@types/react-dom": "^19.3.0",
+    "@vitejs/plugin-react": "^6.3.1",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "typescript": "~7.0.2",
+    "vite": "^8.4.4"
+  }
+}

@@ -1,6 +1,20 @@
 import type { ReactNode } from "react";
 import {
-  useMetrics,
+  compact,
+  DataTable,
+  LineChart,
+  type Column,
+  Notice,
+  PageHeader,
+  Panel,
+  SkeletonSummary,
+  formatBytes,
+  formatCount,
+  formatSpan,
+  pageStyles as common,
+} from "@opusprojects/ui";
+import { useMetrics } from "../lib/metrics";
+import {
   histogramQuantile,
   rate,
   select,
@@ -8,14 +22,9 @@ import {
   type Quantile,
   type Sample,
   type Scrape,
-} from "@opusprojects/unified-client";
-import { compact, DataTable, LineChart, type Column } from "./Charts";
-import { Notice, PageHeader, Panel } from "./Page";
-import { SkeletonSummary } from "./Skeleton";
-import { formatBytes, formatCount, formatSpan } from "../lib/format";
-import common from "./Common.module.css";
+} from "../lib/prometheus";
 
-// The parts of a unified-* Metrics page that every app has: the process
+// The parts of a Metrics page that every app has: the process
 // (memory, CPU), the traffic it received, and its busiest routes. Each app
 // names its own metrics with a prefix (`unified_api`, `unified_gitops`) and
 // adds the panels about its own work around these.

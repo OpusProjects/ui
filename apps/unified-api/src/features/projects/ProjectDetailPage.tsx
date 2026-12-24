@@ -3,7 +3,6 @@ import {
   detailStyles as common,
   DetailTitle,
   EmptyState,
-  HealthPill,
   type ListColumn,
   ListName,
   ListSoft,
@@ -11,11 +10,10 @@ import {
   Notice,
   PageHeader,
   Panel,
-  ProjectOverview,
   RunButton,
-  RunHistory,
   SkeletonSummary,
-} from "@opusprojects/unified-ui";
+} from "@opusprojects/ui";
+import { HealthPill, ProjectOverview, RunHistory } from "@opusprojects/console";
 import { api, unwrap, type Schemas } from "../../api/client";
 import { useConnectors, useProjects } from "../../api/queries";
 import { SourceTable } from "../../shared/SourceTable";

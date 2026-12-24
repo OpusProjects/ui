@@ -30,7 +30,7 @@ type Result<T> =
 
 const LIMIT = 12;
 
-// "Search" in both apps' menus: configured items by name or label first,
+// "Search" in every app's menu: configured items by name or label first,
 // each opening its page (names that start with the query before those that
 // contain it), then whatever the app searches deeper, if anything. A list this key may
 // not read (an admin-only one, for a restricted key) is left out.

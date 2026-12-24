@@ -2,7 +2,7 @@ import { useLayoutEffect, useRef, useState, type ReactNode } from "react";
 import { Pagination, usePagination } from "./Pagination";
 import styles from "./ListTable.module.css";
 
-// The one look for a list of things in a panel, in both apps: full width,
+// The one look for a list of things in a panel, in every app: full width,
 // hairlines, the name first on a fixed share, every fact column an equal
 // step after it, and the state last, as wide as its widest pill, so the
 // pills line up on the right edge whatever they say.
@@ -27,8 +27,8 @@ export interface ListColumn<T> {
 const clips = <T,>(column: ListColumn<T>) =>
   column.role === "name" || (column.title != null && column.role !== "state");
 
-// The name's least share: unified-api's sources table (36%, then three
-// facts of 21%) is the reference every list follows.
+// The name's least share: a table of a name and three facts (36%, then
+// 21% each) is the reference every list follows.
 const NAME_SHARE = 36;
 
 // The least space between one column's content and the next. Below it the

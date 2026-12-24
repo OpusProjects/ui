@@ -1,4 +1,4 @@
-import type { HealthState } from "@opusprojects/unified-client";
+import type { HealthState } from "@opusprojects/console";
 import type { Schemas } from "../../api/client";
 import { labelsText } from "../../shared/runs";
 

@@ -1,12 +1,16 @@
 import type { ReactNode } from "react";
 import { ChevronDown } from "lucide-react";
-import { formatCount } from "../lib/format";
+import {
+  formatCount,
+  Badge,
+  ChipList,
+  Panel,
+  detailStyles as detail,
+  pageStyles as common,
+} from "@opusprojects/ui";
 import { Fact } from "./Health";
-import { Badge, ChipList, Panel } from "./Page";
-import detail from "./Detail.module.css";
-import common from "./Common.module.css";
 
-// The parts of a unified-* Configuration page that are the same in every
+// The parts of a Configuration page that are the same in every
 // app: how people sign in (LDAP, API keys) and where secrets come from. What
 // a restricted rule or key may use differs per app (sources there,
 // applications here), so the app passes it as `scope`: the ids, already

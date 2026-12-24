@@ -1,7 +1,7 @@
-// How a credential is described the same way in every unified-* app. What
+// How a credential is described the same way in every app. What
 // USES a credential differs (sources there, applications here), so each app counts
 // its users itself and passes the count in.
-import { countOf } from "./format";
+import { countOf } from "@opusprojects/ui";
 import type { HealthState } from "./health";
 
 // A credential that does not resolve is the problem to see first: whatever

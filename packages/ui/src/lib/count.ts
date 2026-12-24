@@ -1,6 +1,4 @@
-// Counts in words, here rather than in the ui package so the non-visual
-// helpers (describeUsers) can say them too: ui depends on this package, never
-// the reverse, and re-exports both.
+// Counts in words.
 
 // A count as people read it: thousands grouped with commas, 1,023. Fixed to
 // English rather than the browser's locale: toLocaleString() follows the

@@ -1,19 +1,23 @@
 import {
   ChipList,
   countOf,
-  countStates,
   EmptyState,
-  Fact,
-  HealthSummary,
   LiveAge,
   Notice,
   PageHeader,
-  ResourceCard,
   SkeletonSummary,
   Tree,
   type TreeItem,
-} from "@opusprojects/unified-ui";
-import type { HealthState } from "@opusprojects/unified-client";
+  pageStyles as styles,
+} from "@opusprojects/ui";
+import {
+  countStates,
+  Fact,
+  HealthSummary,
+  ResourceCard,
+  type HealthState,
+  LiveSpan,
+} from "@opusprojects/console";
 import { Link } from "react-router";
 import { ExternalLink } from "lucide-react";
 import type { Schemas } from "../../api/client";
@@ -36,7 +40,6 @@ import {
   type FederationView,
 } from "./model";
 import { ICONS } from "../../sections";
-import { LiveSpan, pageStyles as styles } from "@opusprojects/unified-ui";
 
 type Peer = Schemas["Peer"];
 type Federation = Schemas["Federation"];

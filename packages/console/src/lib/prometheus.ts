@@ -1,6 +1,6 @@
 // The Prometheus text exposition, parsed into samples, and the arithmetic a
 // page needs on top of it: rates between two scrapes and quantiles from
-// histogram buckets. Every unified-* service exports the same format, so this
+// histogram buckets. Every service exports the same format, so this
 // lives in the library rather than in one app.
 
 export interface Sample {

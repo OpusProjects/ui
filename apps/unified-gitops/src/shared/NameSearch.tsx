@@ -1,4 +1,4 @@
-import { SiteSearch, type SearchSection } from "@opusprojects/unified-ui";
+import { SiteSearch, type SearchSection } from "@opusprojects/ui";
 import { api, unwrap } from "../api/client";
 
 const named = (list: { name: string; description?: string | null }[]) =>

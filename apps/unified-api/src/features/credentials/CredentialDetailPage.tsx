@@ -1,7 +1,6 @@
 import { Link, useParams } from "react-router";
 import {
   EmptyState,
-  HealthPill,
   ListName,
   ListSoft,
   ListTable,
@@ -11,10 +10,11 @@ import {
   Panel,
   SkeletonSummary,
   type ListColumn,
-} from "@opusprojects/unified-ui";
+  DetailTitle,
+} from "@opusprojects/ui";
+import { HealthPill, CredentialOverview } from "@opusprojects/console";
 import type { Schemas } from "../../api/client";
 import { useCredentials, useProjects } from "../../api/queries";
-import { CredentialOverview, DetailTitle } from "@opusprojects/unified-ui";
 import { SourceTable } from "../../shared/SourceTable";
 import {
   CREDENTIAL_LABELS,

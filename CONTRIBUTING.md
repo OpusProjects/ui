@@ -56,8 +56,8 @@ The workspace is two shared packages and one app per product — see
 [docs/layout.md](docs/layout.md). The rules that matter when writing code:
 
 1. **What both apps do alike lives once, in the packages.** A page, a card, a
-   table or a dialog that both apps need goes into `@opusprojects/unified-ui`
-   (or `@opusprojects/unified-client` when it has no UI); each app passes only
+   table or a dialog that both apps need goes into `@opusprojects/console`,
+   or into `@opusprojects/ui` when it is only the look; each app passes only
    its own words and data. Copying a component between apps is a bug.
 2. **Tokens, not values.** Colours, radii and spacing come from the `--uu-*`
    variables ([docs/design.md](docs/design.md)), so light and dark stay right.

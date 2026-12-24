@@ -3,20 +3,19 @@ import { ExternalLink } from "lucide-react";
 import {
   Button,
   EmptyState,
-  Fact,
   formatCount,
   formatSpan,
-  HealthPill,
   Notice,
   PageHeader,
   Panel,
   SkeletonSummary,
-} from "@opusprojects/unified-ui";
-import { ValueList } from "@opusprojects/unified-ui";
-import { sum, useMetrics } from "@opusprojects/unified-client";
+  ValueList,
+  DetailTitle,
+  detailStyles as common,
+} from "@opusprojects/ui";
+import { Fact, HealthPill, sum, useMetrics } from "@opusprojects/console";
 import type { Schemas } from "../../api/client";
 import { useEndpointCounts, useEndpoints } from "../../api/queries";
-import { DetailTitle, detailStyles as common } from "@opusprojects/unified-ui";
 import { SourceTable } from "../../shared/SourceTable";
 import { ENDPOINT_LABELS, endpointState } from "./model";
 import { ICONS } from "../../sections";

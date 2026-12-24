@@ -7,7 +7,7 @@ import styles from "./Detail.module.css";
 
 // The classes detail pages share (facts grid, links, the error box), so every
 // app's detail pages read alike.
-export { styles as detailStyles };
+export const detailStyles: Readonly<Record<string, string>> = styles;
 
 // "Sources › Device42 CDI Inventory": where you came from, a quiet link back,
 // then this item, all in the title's own type.

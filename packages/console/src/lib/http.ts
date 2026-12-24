@@ -1,10 +1,10 @@
 import createClient, { type Middleware } from "openapi-fetch";
 
-// The session rules every unified-* API shares, as one openapi-fetch
+// The session rules every service API shares, as one openapi-fetch
 // middleware and one result helper: a client made with openapi-fetch for any
 // of them calls `client.use(session)` and wraps its results in `unwrap`.
 
-// A signed-in browser authenticates by cookie, and a unified-* API refuses a
+// A signed-in browser authenticates by cookie, and the service API refuses a
 // cookie-authenticated write without the session's CSRF token (otherwise any
 // page could make the browser sync or reload on the user's behalf). The
 // token comes from GET /auth, asked only when a write needs it; reads never
@@ -73,7 +73,7 @@ export class ApiError extends Error {
   }
 }
 
-// Every unified-* failure carries {"error": "..."}; surface that sentence
+// Every failure of the service carries {"error": "..."}; surface that sentence
 // rather than a bare status code.
 export function unwrap<T>(result: {
   data?: T;

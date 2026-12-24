@@ -1,16 +1,15 @@
 import type { ReactNode } from "react";
 import { ExternalLink } from "lucide-react";
 import {
-  HEALTH_LABEL,
-  HEALTH_ORDER,
-  type HealthState,
-} from "@opusprojects/unified-client";
-import { linkify } from "./AutoLink";
-import { InfoHint } from "./InfoHint";
-import { lift } from "./Lift";
-import { useLiveSeconds } from "./LiveAge";
+  linkify,
+  InfoHint,
+  lift,
+  useLiveSeconds,
+  countOf,
+  formatCount,
+} from "@opusprojects/ui";
+import { HEALTH_LABEL, HEALTH_ORDER, type HealthState } from "../lib/health";
 import styles from "./Health.module.css";
-import { countOf, formatCount } from "../lib/format";
 
 type Labels = Partial<Record<HealthState, string>>;
 
