@@ -1,7 +1,7 @@
-# Contributing to Unified UI
+# Contributing to UI
 
 Thanks for helping out! This is a small project with a few firm conventions —
-following them keeps the history clean and the two apps alike.
+following them keeps the history clean and every app alike.
 
 ## Workflow: one logical change per PR
 
@@ -24,7 +24,7 @@ Commit and PR titles follow [Conventional Commits](https://www.conventionalcommi
 release-please reads them to pick the next version and to write the CHANGELOG.
 
 - Title: `<type>: short imperative summary`, lowercase after the colon —
-  `feat: add a hosts and groups switch to the source page`, `fix: popover
+  `feat: add a switch between two views to the page header`, `fix: popover
 widening the page`. Types in use: `feat`, `fix`, `perf`, `refactor`, `docs`,
   `test`, `build`, `ci`, `chore`.
 - A breaking change adds `!` after the type (`feat!: ...`) or a
@@ -43,26 +43,28 @@ Every PR must pass, in this order (run them locally before pushing):
 npx prettier --check .
 npm run typecheck
 npm run build
-npm run test:e2e                # Playwright, against mocked APIs
+npm run test:e2e                # Playwright, against the demo
 docker build -f docker/Dockerfile .
 ```
 
-[docs/development.md](docs/development.md) covers the dev server, regenerating
-the API types, and running a subset of the end-to-end suite.
+[docs/development.md](docs/development.md) covers the dev server, trying a change
+in an app, and running a subset of the tests.
 
 ## Design rules
 
-The workspace is two shared packages and one app per product — see
+The workspace is two shared packages and a demo of them — see
 [docs/layout.md](docs/layout.md). The rules that matter when writing code:
 
-1. **What both apps do alike lives once, in the packages.** A page, a card, a
-   table or a dialog that both apps need goes into `@opusprojects/console`,
-   or into `@opusprojects/ui` when it is only the look; each app passes only
-   its own words and data. Copying a component between apps is a bug.
-2. **Tokens, not values.** Colours, radii and spacing come from the `--uu-*`
+1. **What apps do alike lives once, here.** A page, a card, a table or a dialog
+   that more than one app needs goes into `@opusprojects/console`, or into
+   `@opusprojects/ui` when it knows nothing about a service; each app passes
+   only its own words and data. Copying a component between apps is a bug.
+2. **`console` depends on `ui`, never the reverse.**
+3. **Tokens, not values.** Colours, radii and spacing come from the `--uu-*`
    variables ([docs/design.md](docs/design.md)), so light and dark stay right.
-3. **The API's types are generated, never written by hand.** Regenerate an
-   app's `src/api/schema.ts` from its backend's OpenAPI after an API change.
+4. **What `src/index.ts` exports is a promise.** Apps in other repositories
+   use it: removing or renaming an export is a breaking change (`feat!:`).
+5. **A new component appears in the demo**, with a test on it.
 
 ## Code comments
 

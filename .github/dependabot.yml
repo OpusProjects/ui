@@ -13,7 +13,7 @@ updates:
       include: "scope"
 
   # Keep npm dependencies up to date; the root package-lock.json covers every
-  # workspace (packages/*, apps/*), so one entry at "/" bumps them all
+  # workspace (packages/*, demo), so one entry at "/" bumps them all
   - package-ecosystem: "npm"
     directory: "/"
     schedule:
@@ -23,7 +23,7 @@ updates:
       prefix: "build"
       include: "scope"
 
-  # Keep the Dockerfile base images (node, nginx) up to date
+  # Keep the base image of the demo (node) up to date
   - package-ecosystem: "docker"
     directory: "/docker"
     schedule:
