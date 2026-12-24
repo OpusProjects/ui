@@ -1,43 +1,35 @@
-# Demo image
+# Demo
 
-unified-api serves this UI itself, which is how it is meant to be used. The demo image is for
-working on the UI, or for looking at an instance from your own machine: the built UI behind nginx,
-forwarding the API routes to a unified-api.
+A small app built from the two packages, against a service it invents: for working on the packages, and for looking at
+every component without a real service.
 
-```bash
-docker compose -p unified-ui-demo up -d --build
-# open http://localhost:18190
-```
+- [Running it](#running-it)
+- [What it is made of](#what-it-is-made-of)
 
-This starts unified-api with its bundled sample config, and the UI in front of it. Set `UI_PORT`
-to use another port; the port is bound to `127.0.0.1` only.
+---
 
-To look at a real instance instead, put its address in `.env` (git-ignored) and start only the UI:
+## Running it
+
+The demo runs from the packages' source while working on them, or as an image on its own.
 
 ```bash
-cat > .env <<'ENV'
-UNIFIED_API_URL=https://unified-api.example.net
-UNIFIED_API_KEY=...
-UI_READ_ONLY=true
-ENV
-docker compose up -d --build --no-deps ui
+npm run dev                     # Vite on :5173, a change in a package shows at once
+docker compose up -d --build    # the image, on http://localhost:18190
 ```
 
-| Variable          | Default                   | What it does                                       |
-| ----------------- | ------------------------- | -------------------------------------------------- |
-| `UNIFIED_API_URL` | `http://unified-api:8182` | The instance nginx forwards the API routes to      |
-| `UNIFIED_API_KEY` | empty                     | Sent as `X-API-Key` by nginx, never to the browser |
-| `UI_READ_ONLY`    | `false`                   | `true` refuses every write before it leaves nginx  |
-| `UI_PORT`         | `18190`                   | Local port of the UI (compose only)                |
+Set `UI_PORT` to use another port for the image. It is bound to `127.0.0.1` only, and holds nothing real.
 
-## Safety
+---
 
-Anyone who can open the page acts with `UNIFIED_API_KEY`, which is why the image is for local use
-only. Requests from other websites cannot borrow it:
+## What it is made of
 
-- A request the browser marks `Sec-Fetch-Site: cross-site` or `same-site` goes on without the key
-- A write from such a request is refused with `403` before it reaches unified-api
-- Tools like curl send no such header and are treated as the page itself
+The demo is a workspace of its own in `demo/`, private and never released.
 
-`/metrics` is both a page and an API route: a browser navigation (`Accept: text/html`) gets the
-app, and anything else, including the Metrics page's own fetch, gets the Prometheus text.
+| Path                | What it holds                                                                     |
+| ------------------- | --------------------------------------------------------------------------------- |
+| `demo/src/`         | The app: `startApp` with its menu, and one file for each page                     |
+| `demo/service/`     | The invented service: its data, and a Vite plugin that answers the API            |
+| `docker/Dockerfile` | The image, which builds the demo from the packed files as another repository does |
+
+The service answers the way a real one does: JSON under `/api/v1`, `{"error": "..."}` when it refuses, a CSRF token on
+every write, and Prometheus text at `/metrics`. Its data never changes, so a page always looks the same.

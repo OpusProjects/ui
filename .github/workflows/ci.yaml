@@ -24,7 +24,7 @@ jobs:
       - run: npx prettier --check .
       - run: npm run typecheck
       - run: npm run build
-      # The app against a mocked API (tests/e2e/fixtures): no unified-api needed.
+      # Each against an invented service: no real one is needed.
       - run: npx playwright install --with-deps chromium
       - run: npm run test:e2e
       - uses: actions/upload-artifact@v7
@@ -38,4 +38,10 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7
-      - run: docker build -f docker/Dockerfile .
+      - run: docker build -f docker/Dockerfile -t demo .
+      # It starts, and both the page and the service behind it answer.
+      - run: |
+          docker run -d -p 127.0.0.1:8080:8080 demo
+          curl -fsS --retry 10 --retry-delay 1 --retry-all-errors \
+            -o /dev/null http://127.0.0.1:8080/ \
+            -o /dev/null http://127.0.0.1:8080/api/v1/jobs

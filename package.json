@@ -3,10 +3,11 @@
   "private": true,
   "workspaces": [
     "packages/*",
-    "apps/*"
+    "apps/*",
+    "demo"
   ],
   "scripts": {
-    "build": "npm run build:packages && npm run build -w unified-api-ui && npm run build -w unified-gitops-ui",
+    "build": "npm run build:packages && npm run build -w ui-demo && npm run build -w unified-api-ui && npm run build -w unified-gitops-ui",
     "build:packages": "npm run build -w @opusprojects/ui && npm run build -w @opusprojects/console",
     "pack:packages": "rm -rf release && mkdir release && npm pack -w @opusprojects/ui -w @opusprojects/console --pack-destination release",
     "dev": "npm run dev -w unified-api-ui",
