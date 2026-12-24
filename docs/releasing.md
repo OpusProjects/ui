@@ -187,5 +187,17 @@ An app installs both files by their address, always at the same version, and its
 }
 ```
 
-Change the version in both addresses and run `npm install`. A new release reaches users when a release of the
-app does, so a change here that needs a newer API route ships together with the API that has it.
+Each product opens the pull request that changes them by itself, `build: move to ui vX.Y.Z`, within a day of the
+release and once both files are in it. Its **Shared libraries** workflow changes both addresses and refreshes only
+those packages in the lockfile. To not wait, run it by hand:
+
+```bash
+gh workflow run shared-libraries.yml --repo OpusProjects/unified-api   # and unified-gitops, unified-pass
+```
+
+It never merges, and a commit that somebody adds to its branch is left alone. How it works is written in
+[the workflow](https://github.com/OpusProjects/.github/blob/main/.github/workflows/shared-libraries.yml). In any
+other app, change the version in both addresses and run `npm install`.
+
+A new release reaches users when a release of the app does, so a change here that needs a newer API route ships
+together with the API that has it.
