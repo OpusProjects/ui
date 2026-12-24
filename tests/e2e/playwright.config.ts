@@ -6,6 +6,7 @@ import { defineConfig, devices } from "@playwright/test";
 // development; its proxy is never reached.
 const API_PORT = 18292;
 const GITOPS_PORT = 18293;
+const DEMO_PORT = 18294;
 
 // Pointed nowhere on purpose: a call the fixtures miss fails loudly instead
 // of reaching whatever service happens to run on this machine.
@@ -19,6 +20,18 @@ export default defineConfig({
   reporter: process.env.CI ? "github" : "list",
   use: { trace: "retain-on-failure" },
   projects: [
+    // The functions of both packages that need no page.
+    { name: "unit", testDir: "../unit" },
+    // Both packages as an app installs them: the demo's build, which takes
+    // what they export, against the service it invents.
+    {
+      name: "demo",
+      testDir: "./demo",
+      use: {
+        ...devices["Desktop Chrome"],
+        baseURL: `http://127.0.0.1:${DEMO_PORT}`,
+      },
+    },
     {
       name: "unified-api",
       testDir: "./unified-api",
@@ -37,6 +50,12 @@ export default defineConfig({
     },
   ],
   webServer: [
+    {
+      command: `npm run build:packages && npm run build -w ui-demo && npm run preview -w ui-demo -- --host 127.0.0.1 --port ${DEMO_PORT} --strictPort`,
+      cwd: "../..",
+      url: `http://127.0.0.1:${DEMO_PORT}`,
+      reuseExistingServer: !process.env.CI,
+    },
     {
       command: `npx -w unified-api-ui vite --host 127.0.0.1 --port ${API_PORT} --strictPort`,
       cwd: "../..",

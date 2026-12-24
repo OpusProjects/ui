@@ -1,0 +1,123 @@
+import { expect, test, type Page } from "@playwright/test";
+
+// @opusprojects/ui: the look, on the demo's Components page and in the frame
+// every page shares.
+
+const panel = (page: Page, title: string) =>
+  page.locator("section").filter({
+    has: page.getByRole("heading", { name: title, exact: true }),
+  });
+
+test.beforeEach(async ({ page }) => {
+  await page.goto("/components");
+});
+
+test("the stylesheets and the fonts of the packages are applied", async ({
+  page,
+}) => {
+  const body = await page.evaluate(async () => {
+    const style = getComputedStyle(document.body);
+    await document.fonts.ready;
+    return {
+      accent: style.getPropertyValue("--uu-accent").trim(),
+      font: style.fontFamily,
+      loaded: document.fonts.check('15px "IBM Plex Sans"'),
+    };
+  });
+  expect(body.accent).toBe("#00838f");
+  expect(body.font).toContain("IBM Plex Sans");
+  expect(body.loaded).toBe(true);
+  // A class of a CSS module, not only the theme's variables.
+  await expect(page.getByRole("button", { name: "Open a dialog" })).toHaveCSS(
+    "border-radius",
+    "6px",
+  );
+});
+
+test("the theme chosen applies at once and is remembered", async ({ page }) => {
+  await page.getByRole("button", { name: "Dark" }).click();
+  await expect(page.locator("html")).toHaveAttribute("data-theme", "dark");
+  await page.reload();
+  await expect(page.locator("html")).toHaveAttribute("data-theme", "dark");
+  await page.getByRole("button", { name: "Same as the system" }).click();
+  await expect(page.locator("html")).not.toHaveAttribute("data-theme");
+});
+
+test("a dialog takes the focus and Escape gives it back", async ({ page }) => {
+  const opener = page.getByRole("button", { name: "Open a dialog" });
+  await opener.click();
+  const dialog = page.getByRole("dialog", { name: "A dialog" });
+  await expect(dialog).toBeVisible();
+  await expect(dialog.locator(":focus")).toHaveCount(1);
+  await page.keyboard.press("Escape");
+  await expect(dialog).toHaveCount(0);
+  await expect(opener).toBeFocused();
+});
+
+test("a question is answered by its action, not by Enter", async ({ page }) => {
+  const asking = panel(page, "Asking first");
+  const answer = page.getByTestId("answer");
+  await asking.getByRole("button", { name: "Remove" }).click();
+  await page.keyboard.press("Enter");
+  await expect(answer).toHaveText("Kept");
+  await asking.getByRole("button", { name: "Remove" }).click();
+  await page
+    .getByRole("dialog")
+    .getByRole("button", { name: "Remove", exact: true })
+    .click();
+  await expect(answer).toHaveText("Removed");
+});
+
+test("a long table pages, and the page is in the address", async ({ page }) => {
+  const volumes = panel(page, "Volumes");
+  const pager = volumes.getByRole("navigation", { name: "volumes pages" });
+  await pager.getByRole("combobox").selectOption("20");
+  await expect(volumes.locator("tbody tr")).toHaveCount(20);
+  await expect(pager).toContainText("1–20 of 1,023");
+  await pager.getByRole("button", { name: "Next volumes" }).click();
+  await expect(volumes.locator("tbody tr").first()).toContainText(
+    "volume-0021",
+  );
+  await expect(page).toHaveURL(/volumes-page=2/);
+  await page.reload();
+  await expect(volumes.locator("tbody tr").first()).toContainText(
+    "volume-0021",
+  );
+});
+
+test("a list of chips folds what does not fit", async ({ page }) => {
+  const words = panel(page, "Words");
+  await expect(words.getByText("backup")).toHaveCount(0);
+  await words.getByRole("button", { name: "+2 more" }).click();
+  await expect(words.getByText("backup")).toBeVisible();
+  await words.getByRole("button", { name: "+1 more" }).click();
+  await expect(words.getByText("two.example.net")).toBeVisible();
+});
+
+test("a switch shows one view or the other", async ({ page }) => {
+  const machines = panel(page, "Machines");
+  await expect(
+    machines.getByRole("list", { name: "Machines by site" }),
+  ).toContainText("North");
+  await machines.getByRole("button", { name: "Names" }).click();
+  await expect(machines.getByLabel("Sites")).toHaveText("North\nSouth");
+});
+
+test("a chart, a tree and a failure say what they show", async ({ page }) => {
+  await expect(panel(page, "Temperature").locator("svg").first()).toBeVisible();
+  await expect(panel(page, "Tree")).toContainText("warehouse");
+  await expect(page.getByRole("alert")).toContainText("Something broke");
+});
+
+test("nothing is wider than a phone", async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 800 });
+  await expect(
+    panel(page, "Volumes").locator("tbody tr").first(),
+  ).toBeVisible();
+  const overflow = await page.evaluate(
+    () =>
+      document.documentElement.scrollWidth -
+      document.documentElement.clientWidth,
+  );
+  expect(overflow).toBe(0);
+});
