@@ -4,3 +4,6 @@ dist/
 .env
 test-results/
 playwright-report/
+# What `npm run pack:packages` writes, and the licence it puts in each package.
+release/
+packages/*/LICENSE

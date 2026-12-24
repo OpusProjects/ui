@@ -7,13 +7,14 @@
   ],
   "scripts": {
     "build": "npm run build:packages && npm run build -w unified-api-ui && npm run build -w unified-gitops-ui",
+    "build:packages": "npm run build -w @opusprojects/ui && npm run build -w @opusprojects/console",
+    "pack:packages": "rm -rf release && mkdir release && npm pack -w @opusprojects/ui -w @opusprojects/console --pack-destination release",
     "dev": "npm run dev -w unified-api-ui",
     "typecheck": "npm run typecheck --workspaces && tsc -p tests/e2e --noEmit",
     "test:e2e": "playwright test -c tests/e2e",
     "build:api": "npm run build:packages && npm run build -w unified-api-ui",
     "build:gitops": "npm run build:packages && npm run build -w unified-gitops-ui",
-    "dev:gitops": "npm run dev -w unified-gitops-ui",
-    "build:packages": "npm run build -w @opusprojects/ui && npm run build -w @opusprojects/console"
+    "dev:gitops": "npm run dev -w unified-gitops-ui"
   },
   "devDependencies": {
     "@playwright/test": "1.66.0",

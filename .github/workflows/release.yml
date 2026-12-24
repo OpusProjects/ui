@@ -2,10 +2,11 @@ name: Release
 
 # release-please keeps ONE open pull request, "chore: release vX.Y.Z", up to
 # date with every merge into main: it computes the next version from the
-# Conventional Commit titles of the squashed pull requests, bumps the four
-# package.json files and package-lock.json, and writes the CHANGELOG section.
+# Conventional Commit titles of the squashed pull requests, bumps the version
+# of both packages and of package-lock.json, and writes the CHANGELOG section.
 # Merging that pull request is the release: this same workflow then creates
-# the tag and the GitHub Release. See docs/releasing.md.
+# the tag and the GitHub Release, and attaches the two packages to it. See
+# docs/releasing.md.
 #
 # Everything runs as github-actions[bot] with GITHUB_TOKEN. GitHub starts no
 # workflow from what that token pushes, so the release PR would never get its
@@ -14,6 +15,13 @@ name: Release
 on:
   push:
     branches: [main]
+  # Attaches the packages to a release that is missing them: an upload that
+  # failed, when re-running its job is no longer possible.
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: "The release to attach the packages to (vX.Y.Z)"
+        required: true
 
 permissions:
   contents: read
@@ -25,12 +33,16 @@ concurrency:
 jobs:
   release-please:
     name: Release PR
+    if: github.event_name == 'push'
     runs-on: ubuntu-latest
     permissions:
       contents: write
       pull-requests: write
       issues: write # the autorelease labels on the release PR
       actions: write # dispatching CI on the release branch
+    outputs:
+      release_created: ${{ steps.rp.outputs.release_created }}
+      tag_name: ${{ steps.rp.outputs.tag_name }}
     steps:
       - uses: googleapis/release-please-action@v5
         id: rp
@@ -53,3 +65,48 @@ jobs:
           BRANCH="$(jq -r .headBranchName <<<"$PR")"
           gh workflow run ci.yaml --repo "$GITHUB_REPOSITORY" --ref "$BRANCH"
           echo "CI dispatched on $BRANCH"
+
+  # Only once the release exists: right after the job above created it, or
+  # for the release named by hand. Running it again changes nothing that is
+  # already there: an app's lockfile holds the hash of the file it installed,
+  # so a published package is never replaced.
+  packages:
+    name: Packages
+    needs: release-please
+    if: >-
+      !cancelled() &&
+      (needs.release-please.outputs.release_created == 'true' ||
+      github.event_name == 'workflow_dispatch')
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write # uploading to the release
+    env:
+      GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+      TAG: ${{ needs.release-please.outputs.tag_name || inputs.tag }}
+    steps:
+      - name: Check that the release exists
+        run: gh release view "$TAG" --repo "$GITHUB_REPOSITORY" --json tagName
+      - uses: actions/checkout@v7
+        with:
+          ref: refs/tags/${{ env.TAG }}
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci --no-audit --no-fund
+      - run: npm run build:packages
+      - run: npm run pack:packages
+      - name: Attach the packages to the release
+        run: |
+          # An upload cut short leaves a file that is not "uploaded": that one
+          # is sent again (--clobber), a complete one is left alone.
+          PUBLISHED="$(gh release view "$TAG" --json assets \
+            --jq '.assets[] | select(.state == "uploaded") | .name')"
+          for NAME in ui console; do
+            FILE="opusprojects-$NAME-${TAG#v}.tgz"
+            if grep -qxF "$FILE" <<<"$PUBLISHED"; then
+              echo "$FILE is already in $TAG"
+            else
+              gh release upload "$TAG" "release/$FILE" --clobber
+            fi
+          done

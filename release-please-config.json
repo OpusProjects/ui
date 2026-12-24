@@ -101,6 +101,16 @@
           "type": "json",
           "path": "package-lock.json",
           "jsonpath": "$.packages[\"packages/ui\"].version"
+        },
+        {
+          "type": "json",
+          "path": "packages/console/package.json",
+          "jsonpath": "$.peerDependencies[\"@opusprojects/ui\"]"
+        },
+        {
+          "type": "json",
+          "path": "package-lock.json",
+          "jsonpath": "$.packages[\"packages/console\"].peerDependencies[\"@opusprojects/ui\"]"
         }
       ]
     }
