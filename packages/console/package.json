@@ -1,6 +1,6 @@
 {
   "name": "@opusprojects/console",
-  "version": "0.8.0",
+  "version": "0.9.0",
   "description": "What admin apps share on top of @opusprojects/ui: the app shell, list pages, health, metrics and the API session",
   "license": "Apache-2.0",
   "repository": {
@@ -30,7 +30,7 @@
     "prepack": "cp ../../LICENSE LICENSE"
   },
   "peerDependencies": {
-    "@opusprojects/ui": "0.8.0",
+    "@opusprojects/ui": "0.9.0",
     "@tanstack/react-query": "^5.0.0",
     "react": "^19.0.0",
     "react-dom": "^19.0.0",

@@ -7,6 +7,21 @@ adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 unified-ui is versioned on its own. Each unified-api release pins the
 unified-ui version it builds into its image.
 
+## [0.9.0](https://github.com/OpusProjects/ui/compare/v0.8.0...v0.9.0) (2026-12-24)
+
+
+### ⚠ BREAKING CHANGES
+
+* `apps/` is no longer in this repository. A build that clones it to take an app from there has to stay on v0.8.0, or install `@opusprojects/ui` and `@opusprojects/console` from a release instead.
+* `@opusprojects/unified-ui` and `@opusprojects/unified-client` are replaced by `@opusprojects/ui` and `@opusprojects/console`.
+
+### Added
+
+* add a demo of both packages, and test them on it ([1dbcf2b](https://github.com/OpusProjects/ui/commit/1dbcf2b0872f3ab912664f737838bfc0d31c0100))
+* attach both packages to every release as files to install ([eed1f2d](https://github.com/OpusProjects/ui/commit/eed1f2d9ab83af704d8b5dd7df2126e664e95d31))
+* move the product screens to the repositories of their products ([934453c](https://github.com/OpusProjects/ui/commit/934453c19c2cabbfd98fb63cef160149ba645168))
+* split the shared code into the ui and console packages ([74f060f](https://github.com/OpusProjects/ui/commit/74f060fb6e386640a536bb2658beb0aab9fdf7b7))
+
 ## [0.8.0](https://github.com/OpusProjects/ui/compare/v0.7.0...v0.8.0) (2026-11-12)
 
 
