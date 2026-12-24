@@ -1,11 +1,24 @@
 # Design tokens
 
-Components and apps use the CSS variables in `packages/ui/src/theme.css` (`--uu-*`) rather than
-literal colors. Light and dark follow the system setting; `data-theme="light"` or `"dark"` on
-`<html>` forces one, which is what the theme switch does (`chooseTheme` in
-`@opusprojects/ui`, remembered in the browser).
+The colours, sizes and states every app shares, and where they are defined.
 
-Every periodic task is shown in one of four states, from `packages/console/src/lib/health.ts`:
+- [The variables](#the-variables)
+- [The four health states](#the-four-health-states)
+
+---
+
+## The variables
+
+Components and apps use the CSS variables in `packages/ui/src/theme.css` (`--uu-*`) rather than literal colors.
+
+Light and dark follow the system setting; `data-theme="light"` or `"dark"` on `<html>` forces one, which is what the
+theme switch does (`chooseTheme` in `@opusprojects/ui`, remembered in the browser).
+
+---
+
+## The four health states
+
+Every periodic task is shown in one of four states, from `packages/console/src/lib/health.ts`.
 
 | State   | Meaning                                                      |
 | ------- | ------------------------------------------------------------ |

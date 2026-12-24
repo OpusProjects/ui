@@ -3,22 +3,19 @@
   "private": true,
   "workspaces": [
     "packages/*",
-    "apps/*",
     "demo"
   ],
   "scripts": {
-    "build": "npm run build:packages && npm run build -w ui-demo && npm run build -w unified-api-ui && npm run build -w unified-gitops-ui",
+    "build": "npm run build:packages && npm run build -w ui-demo",
     "build:packages": "npm run build -w @opusprojects/ui && npm run build -w @opusprojects/console",
     "pack:packages": "rm -rf release && mkdir release && npm pack -w @opusprojects/ui -w @opusprojects/console --pack-destination release",
-    "dev": "npm run dev -w unified-api-ui",
+    "dev": "npm run dev -w ui-demo",
     "typecheck": "npm run typecheck --workspaces && tsc -p tests/e2e --noEmit",
-    "test:e2e": "playwright test -c tests/e2e",
-    "build:api": "npm run build:packages && npm run build -w unified-api-ui",
-    "build:gitops": "npm run build:packages && npm run build -w unified-gitops-ui",
-    "dev:gitops": "npm run dev -w unified-gitops-ui"
+    "test:e2e": "playwright test -c tests/e2e"
   },
   "devDependencies": {
     "@playwright/test": "1.66.0",
-    "@types/node": "^26.6.12"
+    "@types/node": "^26.6.12",
+    "typescript": "~7.0.2"
   }
 }

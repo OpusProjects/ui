@@ -1,21 +1,29 @@
 # Sign-in
 
-The UI has no login form and never sees a password. Sign-in is unified-api's own page at
-`/api/v1/login`, with an API key or, where the instance has LDAP configured, a directory account.
+How an app built with `@opusprojects/console` signs in: through its service, which it never does itself.
+
+- [The sign-in page](#the-sign-in-page)
+- [Sessions and CSRF](#sessions-and-csrf)
+
+---
+
+## The sign-in page
+
+The app has no login form and never sees a password: signing in is the service's own page at `/api/v1/login`.
 
 - Any API call answered `401` sends the browser to `/api/v1/login?next=<current page>`
-- After sign-in unified-api returns the browser to `next`
-- Sign out posts to `/api/v1/logout` with `next=/`, so signing in again returns to the UI
-- A sign-in with no `next` (someone opening `/api/v1/login` directly) lands on unified-api's
-  `server.ui.home`, which is `/` when the instance serves the UI
+- After sign-in the service returns the browser to `next`
+- Sign out posts to `/api/v1/logout` with `next=/`, so signing in again returns to the app
 
-What a person sees is what their key or LDAP access rule allows: a restricted key sees only its
-sources and endpoints, and the admin-only pages (projects, credentials, configuration) are left out
-of the menu.
+What a person sees is what the service lets them: a section marked `admin` in `startApp` is left out of the menu for
+anyone whose role is not `admin`, and the service refuses the rest.
+
+---
 
 ## Sessions and CSRF
 
-A signed-in browser authenticates by cookie, so every write carries the session's CSRF token. The
-`session` middleware in `@opusprojects/console` fetches it from `GET /api/v1/auth` on the
-first write, and retries a write once if it was refused for CSRF (the session changed in another
-tab). Reads never carry it.
+A signed-in browser authenticates by cookie, so every write carries the session's CSRF token.
+
+The `session` middleware in `@opusprojects/console` (already in every client made with `createApi`) fetches it from
+`GET /api/v1/auth` on the first write, and retries a write once if it was refused for CSRF (the session changed in
+another tab). Reads never carry it.

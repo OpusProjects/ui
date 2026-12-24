@@ -1,45 +1,60 @@
 # Development
 
-```bash
-npm install
-UNIFIED_API_URL=http://localhost:8182 npm run dev    # Vite on :5173, proxying the API
-npm run typecheck                                    # every workspace, plus tests/e2e
-npm run build                                        # client, then ui, then the app
-npm run test:e2e                                     # Playwright, mocked API
-npx prettier --check .                               # formatting, as CI runs it
-```
+How to work on the packages: the commands, the tests and what CI checks.
 
-The dev server forwards `/api`, `/swagger-ui`, `/api-docs`, `/metrics`, `/healthz` and `/readyz` to
-`UNIFIED_API_URL` (default `http://localhost:8182`), so the app and the API share an origin as
-they do in production. Set `UNIFIED_API_KEY` as well when the instance has keys: the dev server
-adds it server side, with the same cross-site rules as the [demo image](demo.md).
+- [Commands](#commands)
+- [Trying a change in an app](#trying-a-change-in-an-app)
+- [Tests](#tests)
+- [CI](#ci)
 
-## API types
+---
 
-`apps/unified-api/src/api/schema.ts` is generated from the unified-api OpenAPI spec. Regenerate it
-after an API change:
+## Commands
+
+Everything runs from the root of the repository, after `npm install`.
 
 ```bash
-UNIFIED_API_URL=http://localhost:8182 npm run generate:api -w unified-api-ui
+npm run dev              # the demo on :5173, from the packages' source
+npm run typecheck        # every workspace, plus the tests
+npm run build            # ui, console, then the demo
+npm run test:e2e         # Playwright: the functions, and the demo in a browser
+npx prettier --check .   # formatting, as CI runs it
 ```
 
-The e2e fixtures are typed against the same schema, so an API change that breaks the UI's
-assumptions breaks the typecheck too.
+---
 
-## End-to-end tests
+## Trying a change in an app
 
-`npm run test:e2e` starts Vite and runs Playwright (Chromium) against it. Every `/api` and
-`/metrics` call is answered in the browser from `tests/e2e/fixtures/api.ts`, an invented instance.
+An app in another repository can install the packages before they are released, from the files a release would carry.
 
-- No unified-api is needed, and no real inventory is ever touched
-- The proxy points at a closed port, so a call the fixtures miss fails loudly
-- Run `npx playwright install chromium` once before the first run
+```bash
+npm run build:packages && npm run pack:packages            # writes release/*.tgz
+cd ../my-app && npm install ../ui/release/*.tgz            # and back to the release's address afterwards
+```
+
+---
+
+## Tests
+
+`npm run test:e2e` runs two groups of tests, and needs no real service for either.
+
+| Project | Where             | What it covers                                                        |
+| ------- | ----------------- | --------------------------------------------------------------------- |
+| `unit`  | `tests/unit/`     | Formats, git addresses, health rules and metrics, without a page      |
+| `demo`  | `tests/e2e/demo/` | Both packages in Chromium, on the [demo](demo.md) and its own service |
+
+- The demo is built first, and takes what the packages export: a missing export or stylesheet fails here
+- A test that needs the service to refuse or fail answers in its place with `page.route`
+- Run `npx playwright install chromium` once before the first run, and `--project unit` for the quick ones
+- The tests of an app's own screens live with the app
+
+---
 
 ## CI
 
-`.github/workflows/ci.yaml` runs on every pull request, on pushes to `main`, and when dispatched on the release PR:
+`.github/workflows/ci.yaml` runs on every pull request, on pushes to `main`, and when dispatched on the release PR.
 
 - `test`: `prettier --check .`, typecheck, build, and the Playwright suite
-- `build-image`: builds the demo image from `docker/Dockerfile`
+- `build-image`: packs both packages, builds the demo's image from the packed files, and starts it
 
 Releases run from `.github/workflows/release.yml` instead (see [releasing](releasing.md)).

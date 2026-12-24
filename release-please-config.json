@@ -64,16 +64,6 @@
       "extra-files": [
         {
           "type": "json",
-          "path": "apps/unified-api/package.json",
-          "jsonpath": "$.version"
-        },
-        {
-          "type": "json",
-          "path": "apps/unified-gitops/package.json",
-          "jsonpath": "$.version"
-        },
-        {
-          "type": "json",
           "path": "packages/console/package.json",
           "jsonpath": "$.version"
         },
@@ -81,16 +71,6 @@
           "type": "json",
           "path": "packages/ui/package.json",
           "jsonpath": "$.version"
-        },
-        {
-          "type": "json",
-          "path": "package-lock.json",
-          "jsonpath": "$.packages[\"apps/unified-api\"].version"
-        },
-        {
-          "type": "json",
-          "path": "package-lock.json",
-          "jsonpath": "$.packages[\"apps/unified-gitops\"].version"
         },
         {
           "type": "json",

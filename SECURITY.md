@@ -23,12 +23,10 @@ published and credited unless you prefer otherwise.
 
 ## Scope notes
 
-- The UI holds **no credentials of its own**. It signs in through the API it
-  is served by (unified-api or unified-gitops): an API key or a directory
-  login exchanged for a session cookie, which the browser sends with every
+- The packages hold **no credentials**. An app built with them signs in through
+  the API it is served by, whose session cookie the browser sends with every
   call. Writes carry the session's CSRF token.
-- The UI is served by the API itself, on the same origin, so its pages see
-  only what the signed-in key is allowed to see; access control is the API's.
-- The **demo image** puts the UI behind nginx, pointed at an instance of your
-  choice. Treat the proxy's target and who can reach the demo as part of your
-  deployment's threat model.
+- What a signed-in person may see or do is the API's decision: a page left out
+  of the menu is a convenience, not a guard.
+- The **demo** talks to a service it invents, inside its own container, and is
+  bound to this machine only.
