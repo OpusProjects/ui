@@ -4,8 +4,8 @@ All notable changes to this project are documented here. The format is based
 on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the project
 adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
-unified-ui is versioned on its own. Each unified-api release pins the
-unified-ui version it builds into its image.
+`@opusprojects/ui` and `@opusprojects/console` share the version of this repository, and each app
+pins the release it was tested with.
 
 ## [0.9.0](https://github.com/OpusProjects/ui/compare/v0.8.0...v0.9.0) (2026-12-24)
 
