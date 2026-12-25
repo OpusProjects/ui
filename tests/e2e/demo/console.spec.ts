@@ -82,6 +82,79 @@ test("a restricted caller's menu leaves the admin pages out", async ({
   await expect(page.getByRole("button", { name: "Sign out" })).toBeVisible();
 });
 
+for (const [device, width] of [
+  ["computer", 1280],
+  ["phone", 390],
+] as const)
+  test(`the menu keeps still while the version loads, on a ${device}`, async ({
+    page,
+  }) => {
+    // A first visit: this browser remembers no version yet, and the answer
+    // that carries it waits until it is let through.
+    let answer = () => {};
+    const held = new Promise<void>((resolve) => {
+      answer = resolve;
+    });
+    await page.route("**/api/v1/", async (route) => {
+      await held;
+      await route.continue();
+    });
+    await page.setViewportSize({ width, height: 800 });
+    await page.goto("/jobs");
+    const menu = page.getByRole("complementary");
+    const places = async () => {
+      // A font that arrives moves things a little, whatever the version does.
+      await page.evaluate(() => document.fonts.ready);
+      return {
+        first: await menu.getByRole("link", { name: "Overview" }).boundingBox(),
+        search: await menu.locator("button[aria-keyshortcuts]").boundingBox(),
+      };
+    };
+    await expect(page.locator("article h2").first()).toBeVisible();
+    await expect(menu.getByText("v1.2.3")).toHaveCount(0);
+    const before = await places();
+    expect(before.first).not.toBeNull();
+    expect(before.search).not.toBeNull();
+    answer();
+    await expect(menu.getByText("v1.2.3")).toBeVisible();
+    expect(await places()).toEqual(before);
+  });
+
+test("a reload shows the last version until the server says another", async ({
+  page,
+}) => {
+  await page.goto("/jobs");
+  const menu = page.getByRole("complementary");
+  await expect(menu.getByText("v1.2.3")).toBeVisible();
+  // The service was updated, and its answer waits until it is let through.
+  let answer = () => {};
+  const held = new Promise<void>((resolve) => {
+    answer = resolve;
+  });
+  await page.route("**/api/v1/", async (route) => {
+    await held;
+    await route.fulfill({ json: { version: "1.3.0" } });
+  });
+  await page.reload();
+  await expect(menu.getByText("v1.2.3")).toBeVisible();
+  answer();
+  await expect(menu.getByText("v1.3.0")).toBeVisible();
+  await expect(menu.getByText("v1.2.3")).toHaveCount(0);
+  // The new one is what is remembered: it shows with no answer at all.
+  await page.route("**/api/v1/", () => {});
+  await page.reload();
+  await expect(menu.getByText("v1.3.0")).toBeVisible();
+});
+
+test("Sign out is in the menu before it is known who this is", async ({
+  page,
+}) => {
+  // Who this is stays unanswered for the whole test.
+  await page.route("**/api/v1/auth", () => {});
+  await page.goto("/");
+  await expect(page.getByRole("button", { name: "Sign out" })).toBeVisible();
+});
+
 test("the search and the order narrow a list, and Show all undoes it", async ({
   page,
 }) => {
