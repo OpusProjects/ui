@@ -53,9 +53,15 @@ test("the overview names what needs a person, worst first", async ({
   await expect(page).toHaveURL(/\/jobs\/backup-report$/);
 });
 
-test("the menu marks the page it is on and leads home", async ({ page }) => {
+test("the menu marks the page it is on, and an unknown one leads home", async ({
+  page,
+}) => {
   await page.goto("/jobs/certificates");
-  await expect(page.getByRole("link", { name: "Jobs" }).first()).toBeVisible();
+  const menu = page.getByRole("complementary");
+  await expect(menu.getByRole("link", { name: "Jobs" })).toBeVisible();
+  // The name of the app only says where one is.
+  await expect(menu.getByText("Demo", { exact: true })).toBeVisible();
+  await expect(menu.getByRole("link", { name: "Demo" })).toHaveCount(0);
   await page.goto("/nowhere");
   await expect(page).toHaveURL(/\/$/);
 });

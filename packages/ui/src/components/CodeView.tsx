@@ -257,7 +257,8 @@ export function LinesView({
 }
 
 // A choice between a few views of the same thing, side by side, the chosen
-// one lit: YAML | JSON, Hosts | Groups. Its options may carry an icon.
+// one lit: YAML | JSON, Hosts | Groups. Its options may carry an icon, and
+// how many things each one holds.
 export function SegmentedSwitch<T extends string>({
   options,
   value,
@@ -266,7 +267,14 @@ export function SegmentedSwitch<T extends string>({
   disabled = false,
   size = "compact",
 }: {
-  options: { value: T; label: string; icon?: ReactNode }[];
+  options: {
+    value: T;
+    label: string;
+    icon?: ReactNode;
+    // In a box after the label, "200+" when only that much is known. Zero
+    // is left out: a box is there to say that something waits behind it.
+    count?: number | string;
+  }[];
   value: T;
   onChange: (value: T) => void;
   // What is being chosen, for assistive technology: "Format".
@@ -294,6 +302,7 @@ export function SegmentedSwitch<T extends string>({
         >
           {option.icon && <span aria-hidden>{option.icon}</span>}
           {option.label}
+          {option.count ? <span data-count>{option.count}</span> : null}
         </button>
       ))}
     </div>

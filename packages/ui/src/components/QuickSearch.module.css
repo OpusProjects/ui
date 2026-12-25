@@ -5,15 +5,15 @@
   align-items: center;
   gap: 8px;
   /* As wide as the theme switch at the menu's foot, so their edges line up. */
-  width: 192px;
+  width: calc(100% - 10px);
   margin: 0 auto;
   padding: 7px 8px 7px 10px;
   border: 1px solid color-mix(in srgb, var(--uu-rail-ink) 22%, transparent);
   border-radius: var(--uu-radius-small);
-  background: color-mix(in srgb, var(--uu-rail-ink) 7%, transparent);
+  background: var(--uu-rail-field);
   color: var(--uu-rail-ink);
   font: inherit;
-  font-size: 13.5px;
+  font-size: 14.5px;
   text-align: left;
   cursor: pointer;
 }
@@ -38,13 +38,9 @@
   flex: 1;
 }
 
+/* The key to press, set a little apart from the words around it. */
 .key {
-  padding: 0 6px;
-  border: 1px solid color-mix(in srgb, var(--uu-rail-ink) 30%, transparent);
-  border-radius: 4px;
-  font-family: var(--uu-font-mono);
-  font-size: 11.5px;
-  line-height: 1.5;
+  margin: 0 3px;
 }
 
 /* Along the top on a phone: the magnifier alone. */
@@ -54,8 +50,7 @@
     padding: 8px;
   }
 
-  .triggerText,
-  .key {
+  .triggerText {
     display: none;
   }
 }

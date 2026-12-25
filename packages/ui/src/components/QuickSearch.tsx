@@ -10,7 +10,8 @@ import { countOf, formatCount } from "../lib/format";
 export const quickSearchStyles: Readonly<Record<string, string>> = styles;
 
 export interface QuickSearchProps<T> {
-  // "Find a host": the menu's button and the dialog's title.
+  // "Find a host": the dialog's title, and the menu's button for assistive
+  // technology (what it shows is the key that opens it).
   label: string;
   placeholder: string;
   // Under the field until enough is typed: what is searched, and how.
@@ -72,10 +73,12 @@ export function QuickSearch<T>(props: QuickSearchProps<T>) {
         className={styles.trigger}
         onClick={() => setOpen(true)}
         aria-label={props.label}
+        aria-keyshortcuts="/ Control+K"
       >
         <Search aria-hidden />
-        <span className={styles.triggerText}>{props.label}</span>
-        <kbd className={styles.key}>/</kbd>
+        <span className={styles.triggerText}>
+          Type <span className={styles.key}>/</span> to search
+        </span>
       </button>
       {open && <SearchDialog {...props} onClose={() => setOpen(false)} />}
     </>

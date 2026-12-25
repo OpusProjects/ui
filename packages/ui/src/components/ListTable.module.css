@@ -199,6 +199,46 @@ a.name:hover {
   min-width: 100%;
 }
 
+/* The row under the pointer, to follow it across a wide table. The rows
+   start and end at the panel's own margins, so the band is drawn a little
+   past the text on both sides; the last row, which has no padding under
+   it, gets there what the others have. Not on a touch screen, where a row
+   would stay lit after a tap. */
+@media (hover: hover) {
+  .wrap:has(> .table[data-fitted]) {
+    /* Measured, it fits: nothing to scroll, and nothing to cut the band. */
+    overflow: visible;
+  }
+
+  .table tbody tr {
+    --band: color-mix(in srgb, var(--uu-ink) 6%, var(--uu-surface));
+    --under: 0px;
+  }
+
+  .table tbody tr:last-child {
+    --under: 9px;
+  }
+
+  .table tbody tr:hover > * {
+    background: var(--band);
+    box-shadow: 0 var(--under) var(--band);
+  }
+
+  .table tbody tr:hover > :first-child {
+    box-shadow:
+      0 var(--under) var(--band),
+      -10px 0 var(--band),
+      -10px var(--under) var(--band);
+  }
+
+  .table tbody tr:hover > :last-child {
+    box-shadow:
+      0 var(--under) var(--band),
+      10px 0 var(--band),
+      10px var(--under) var(--band);
+  }
+}
+
 /* The pager, inside the panel under the last row, set off by the same
    line as the header row: the table is framed top and bottom alike.
    Nothing to page, no pager and no line. */

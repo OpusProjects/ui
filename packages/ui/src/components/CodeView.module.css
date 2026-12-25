@@ -88,10 +88,39 @@
   height: 16px;
 }
 
-/* As tall as the search field, which grows here to fit a finger. */
+/* How many an option holds: a small box, as wide for 1 as for 9, so the
+   options beside it keep their places while the number changes. */
+.switch button span[data-count] {
+  justify-content: center;
+  min-width: 20px;
+  padding: 0 5px;
+  border-radius: 5px;
+  background: color-mix(in srgb, var(--uu-ink-soft) 16%, transparent);
+  font-size: 13px;
+  font-weight: 600;
+  line-height: 20px;
+  font-variant-numeric: tabular-nums;
+}
+
+.switch button[aria-pressed="true"] span[data-count] {
+  background: color-mix(in srgb, var(--uu-accent) 22%, transparent);
+}
+
+/* As tall as the search field, which grows here to fit a finger. With
+   numbers there is no room left for the icons, and the numbers say more. */
 @media (max-width: 760px) {
   .switch[data-size="regular"] {
     min-height: 44px;
+  }
+
+  .switch:has([data-count]) {
+    flex-wrap: wrap;
+    min-width: 0;
+    max-width: 100%;
+  }
+
+  .switch:has([data-count]) button span[aria-hidden] {
+    display: none;
   }
 }
 
@@ -104,6 +133,11 @@
   .switch[data-size="regular"] button {
     flex: 1 1 auto;
     padding-inline: 6px;
+  }
+
+  .switch[data-size="regular"]:has([data-count]) button {
+    gap: 4px;
+    padding-inline: 3px;
   }
 }
 

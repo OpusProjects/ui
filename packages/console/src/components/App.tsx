@@ -75,12 +75,6 @@ function App({
       logo={logo}
       version={version}
       search={search}
-      // The product name is the way home: the Overview.
-      homeLink={(content, className) => (
-        <Link to="/" className={className}>
-          {content}
-        </Link>
-      )}
       // The sections, then the two ways out (the API's docs, signing out)
       // right after them; only the theme switch stays at the menu's foot.
       nav={

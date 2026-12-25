@@ -22,6 +22,14 @@
   --uu-rail-ink: #c9d3df;
   --uu-rail-ink-strong: #ffffff;
   --uu-rail-active: #2c4058;
+  /* The line of the selected item: the aqua of the dark theme in both, as
+     the menu is dark in both. */
+  --uu-rail-mark: #3fb6bf;
+  /* What is set into the menu, the search box and the theme switch: darker
+     than the menu here, and lighter than it in the dark theme. */
+  --uu-rail-field: color-mix(in srgb, #000 24%, var(--uu-rail));
+  /* The chosen option of the theme switch. */
+  --uu-rail-chosen: #1d406c;
 
   --uu-accent: #00838f;
   --uu-accent-strong: #006a74;
@@ -74,6 +82,8 @@
     --uu-ink-soft: #9aa6b5;
     --uu-rail: #0f1620;
     --uu-rail-active: #1f2e40;
+    --uu-rail-field: color-mix(in srgb, var(--uu-rail-ink) 7%, var(--uu-rail));
+    --uu-rail-chosen: #1a375c;
     --uu-accent: #3fb6bf;
     --uu-accent-strong: #67c9d0;
     --uu-accent-ink: #0f1620;
@@ -109,6 +119,8 @@
   --uu-ink-soft: #9aa6b5;
   --uu-rail: #0f1620;
   --uu-rail-active: #1f2e40;
+  --uu-rail-field: color-mix(in srgb, var(--uu-rail-ink) 7%, var(--uu-rail));
+  --uu-rail-chosen: #1a375c;
   --uu-accent: #3fb6bf;
   --uu-accent-strong: #67c9d0;
   --uu-accent-ink: #0f1620;

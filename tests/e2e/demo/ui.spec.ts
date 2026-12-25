@@ -138,21 +138,54 @@ test("a long product name takes one line of the menu", async ({ page }) => {
     if (!found) throw new Error("not on the page");
     return found;
   };
-  const name = page.getByRole("complementary").getByRole("link").first();
+  const name = page
+    .getByRole("complementary")
+    .getByText("Demo", { exact: true });
   const line = (await box(name)).height;
   // The demo's own name is short: one about as wide as the menu has room for.
-  await name.evaluate((link) => {
-    link.textContent = "Warehouse Planning";
+  const found = await name.elementHandle();
+  await found?.evaluate((shown) => {
+    shown.textContent = "Warehouse Planning";
   });
-  const long = await box(name);
+  const long = await box(
+    page.getByRole("complementary").getByText("Warehouse Planning"),
+  );
   expect(long.width).toBeGreaterThan(187);
   expect(long.height).toBe(line);
   // The search box and the theme switch share the edges it stays within.
-  const search = await box(page.locator("aside button:has(kbd)"));
+  const search = await box(page.locator("aside button[aria-keyshortcuts]"));
   const theme = await box(page.getByRole("group", { name: "Theme" }));
   expect(search.x).toBeCloseTo(theme.x, 0);
   expect(search.width).toBeCloseTo(theme.width, 0);
   expect(long.width).toBeLessThanOrEqual(theme.width);
+});
+
+test("the search box of the menu says the key that opens it", async ({
+  page,
+}) => {
+  const box = page.locator("aside button[aria-keyshortcuts]");
+  await expect(box).toHaveText("Type / to search");
+  await page.keyboard.press("/");
+  await expect(page.getByRole("dialog").locator("input")).toBeFocused();
+});
+
+test("a switch says how many each option holds, but not zero", async ({
+  page,
+}) => {
+  const choice = page.getByRole("group", { name: "Which requests" });
+  const counts = choice.locator("[data-count]");
+  await expect(counts).toHaveText(["3", "200+"]);
+  await expect(
+    choice.getByRole("button", { name: "Waiting 3" }),
+  ).toHaveAttribute("aria-pressed", "true");
+  // The narrowest phones: the icons make room, and nothing sticks out.
+  await page.setViewportSize({ width: 320, height: 800 });
+  await expect(counts.first()).toBeVisible();
+  await expect(choice.locator("svg").first()).toBeHidden();
+  const inside = await choice.evaluate(
+    (group) => group.scrollWidth <= group.clientWidth,
+  );
+  expect(inside).toBe(true);
 });
 
 test("nothing is wider than a phone", async ({ page }) => {
@@ -187,4 +220,37 @@ test("a click on a header orders the rows, and another turns them around", async
   await used.getByRole("button").click();
   await expect(header).not.toHaveAttribute("aria-sort");
   await expect(first).toContainText("None");
+});
+
+test("the row under the pointer lights up, and only that one", async ({
+  page,
+}) => {
+  const rows = panel(page, "Volumes").locator("tbody tr");
+  await expect(rows.nth(1)).toBeVisible();
+  // The colours of a row's cells, each one once.
+  const colours = (row: Locator) =>
+    row
+      .locator("th, td")
+      .evaluateAll((cells) => [
+        ...new Set(cells.map((cell) => getComputedStyle(cell).backgroundColor)),
+      ]);
+  const [plain, ...others] = await colours(rows.nth(1));
+  expect(others).toEqual([]);
+  expect(await colours(rows.nth(0))).toEqual([plain]);
+  await rows.nth(0).hover();
+  await expect.poll(() => colours(rows.nth(0))).not.toContain(plain);
+  // One colour, all the way across.
+  expect(await colours(rows.nth(0))).toHaveLength(1);
+  expect(await colours(rows.nth(1))).toEqual([plain]);
+  // It is drawn a little past the table, and the page is no wider for it.
+  const overflow = await page.evaluate(
+    () =>
+      document.documentElement.scrollWidth -
+      document.documentElement.clientWidth,
+  );
+  expect(overflow).toBe(0);
+  // The next row takes it over.
+  await rows.nth(1).hover();
+  await expect.poll(() => colours(rows.nth(1))).not.toContain(plain);
+  expect(await colours(rows.nth(0))).toEqual([plain]);
 });
