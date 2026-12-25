@@ -191,9 +191,19 @@ export function ComponentsPage() {
             label="Which requests"
             size="regular"
             options={[
-              { value: "waiting", label: "Waiting", icon: <Hand /> },
-              { value: "running", label: "Running", icon: <Activity /> },
-              { value: "done", label: "Done", icon: <CircleCheck /> },
+              { value: "waiting", label: "Waiting", icon: <Hand />, count: 3 },
+              {
+                value: "running",
+                label: "Running",
+                icon: <Activity />,
+                count: 0,
+              },
+              {
+                value: "done",
+                label: "Done",
+                icon: <CircleCheck />,
+                count: "200+",
+              },
             ]}
             value={shown}
             onChange={setShown}

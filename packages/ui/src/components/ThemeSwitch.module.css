@@ -9,10 +9,10 @@
 .switch {
   display: flex;
   gap: 2px;
-  margin: 0 10px;
+  margin: 0 5px;
   padding: 3px;
   border-radius: var(--uu-radius-small);
-  background: color-mix(in srgb, var(--uu-rail-ink) 10%, transparent);
+  background: var(--uu-rail-field);
 }
 
 .switch button {
@@ -36,7 +36,7 @@
    stands out from the track in either theme (the rail's active shade sat
    too close to the track to tell apart). Its icon at full strength. */
 .switch button[aria-pressed="true"] {
-  background: color-mix(in srgb, #2a78d6 45%, var(--uu-rail));
+  background: var(--uu-rail-chosen);
   color: var(--uu-rail-ink-strong);
 }
 

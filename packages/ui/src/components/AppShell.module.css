@@ -1,6 +1,7 @@
 .shell {
-  /* Wide enough for the longest product name (187px) on one line. */
-  --uu-rail-width: 240px;
+  /* Wide enough for the longest product name (187px) on one line, with some
+     air at both sides of it. */
+  --uu-rail-width: 250px;
   min-height: 100vh;
   padding-left: var(--uu-rail-width);
 }
@@ -151,7 +152,7 @@
   bottom: 0;
   left: 0;
   width: 6px;
-  background: var(--uu-accent);
+  background: var(--uu-rail-mark);
 }
 
 .icon {
