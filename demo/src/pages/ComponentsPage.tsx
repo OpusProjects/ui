@@ -128,6 +128,9 @@ export function ComponentsPage() {
           value="https://warehouse.example.net/api/events"
         />
       </Panel>
+      <Panel title="URL">
+        <CopyField label="URL" value="https://warehouse.example.net/docs" />
+      </Panel>
       <Panel title="Asking first">
         <Button
           onClick={async () =>

@@ -130,6 +130,17 @@ test("a field copies its value and says so", async ({ page, context }) => {
   await expect(address.getByRole("status")).toBeEmpty();
 });
 
+test("the copy button names an abbreviation as it is written", async ({
+  page,
+}) => {
+  await expect(panel(page, "URL").getByRole("button")).toHaveAccessibleName(
+    "Copy the URL",
+  );
+  await expect(panel(page, "Address").getByRole("button")).toHaveAccessibleName(
+    "Copy the address",
+  );
+});
+
 test("a switch shows one view or the other", async ({ page }) => {
   const machines = panel(page, "Machines");
   await expect(

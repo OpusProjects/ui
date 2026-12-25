@@ -25,7 +25,9 @@ export function CopyField({
     return () => window.clearTimeout(timer);
   }, [outcome]);
 
-  const says = outcome ? WORDS[outcome] : `Copy the ${label.toLowerCase()}`;
+  // In the middle of a sentence: "the address", but "the URL".
+  const noun = /^[A-Z]{2}/.test(label) ? label : label.toLowerCase();
+  const says = outcome ? WORDS[outcome] : `Copy the ${noun}`;
   const Icon = outcome ? { copied: Check, failed: X }[outcome] : Copy;
   return (
     <div className={styles.field}>
