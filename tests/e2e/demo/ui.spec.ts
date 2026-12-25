@@ -221,3 +221,36 @@ test("a click on a header orders the rows, and another turns them around", async
   await expect(header).not.toHaveAttribute("aria-sort");
   await expect(first).toContainText("None");
 });
+
+test("the row under the pointer lights up, and only that one", async ({
+  page,
+}) => {
+  const rows = panel(page, "Volumes").locator("tbody tr");
+  await expect(rows.nth(1)).toBeVisible();
+  // The colours of a row's cells, each one once.
+  const colours = (row: Locator) =>
+    row
+      .locator("th, td")
+      .evaluateAll((cells) => [
+        ...new Set(cells.map((cell) => getComputedStyle(cell).backgroundColor)),
+      ]);
+  const [plain, ...others] = await colours(rows.nth(1));
+  expect(others).toEqual([]);
+  expect(await colours(rows.nth(0))).toEqual([plain]);
+  await rows.nth(0).hover();
+  await expect.poll(() => colours(rows.nth(0))).not.toContain(plain);
+  // One colour, all the way across.
+  expect(await colours(rows.nth(0))).toHaveLength(1);
+  expect(await colours(rows.nth(1))).toEqual([plain]);
+  // It is drawn a little past the table, and the page is no wider for it.
+  const overflow = await page.evaluate(
+    () =>
+      document.documentElement.scrollWidth -
+      document.documentElement.clientWidth,
+  );
+  expect(overflow).toBe(0);
+  // The next row takes it over.
+  await rows.nth(1).hover();
+  await expect.poll(() => colours(rows.nth(1))).not.toContain(plain);
+  expect(await colours(rows.nth(0))).toEqual([plain]);
+});
