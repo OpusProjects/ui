@@ -7,6 +7,15 @@ adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 `@opusprojects/ui` and `@opusprojects/console` share the version of this repository, and each app
 pins the release it was tested with.
 
+## [0.10.0](https://github.com/OpusProjects/ui/compare/v0.9.0...v0.10.0) (2026-12-25)
+
+
+### Added
+
+* keep the name of the app on one line in the menu ([#89](https://github.com/OpusProjects/ui/issues/89)) ([b305f06](https://github.com/OpusProjects/ui/commit/b305f066892ef60fb4a44e7564203374ac32dd62))
+* let a switch carry icons and match the search beside it ([#87](https://github.com/OpusProjects/ui/issues/87)) ([ad45e43](https://github.com/OpusProjects/ui/commit/ad45e439b7a5015ecf630d1d7e95fa5643e3e1f5))
+* make the search field and its switch less tall on a computer ([#90](https://github.com/OpusProjects/ui/issues/90)) ([f0c22a9](https://github.com/OpusProjects/ui/commit/f0c22a93789a0b34bf1da09e3dcd8a4495811091))
+
 ## [0.9.0](https://github.com/OpusProjects/ui/compare/v0.8.0...v0.9.0) (2026-12-24)
 
 
