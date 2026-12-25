@@ -1,4 +1,5 @@
 import { useLayoutEffect, useRef, useState, type ReactNode } from "react";
+import { ArrowDown, ArrowUp } from "lucide-react";
 import { Pagination, usePagination } from "./Pagination";
 import styles from "./ListTable.module.css";
 
@@ -17,6 +18,37 @@ export interface ListColumn<T> {
   numeric?: boolean;
   // A cell's text when it is cut short: the whole of it, on hover.
   title?: (row: T) => string | undefined;
+  // What the rows are ordered by when the header is clicked: text A to Z,
+  // numbers (a time too) from the least. Absent, the header is plain text.
+  sort?: (row: T) => string | number | null | undefined;
+}
+
+// The column the rows are ordered by, and whether from the last to the first.
+export interface ListSort {
+  key: string;
+  down: boolean;
+}
+
+// The rows in the order of one column. Text is compared as people read it
+// (web2 before web10, whatever the case), and a row with nothing there goes
+// last both ways. Equal rows keep the order they came in.
+function ordered<T>(rows: T[], columns: ListColumn<T>[], by: ListSort | null) {
+  const value = columns.find((c) => c.key === by?.key)?.sort;
+  if (!by || !value) return rows;
+  const missing = (v: unknown) => v == null || v === "";
+  return [...rows].sort((a, b) => {
+    const [x, y] = [value(a), value(b)];
+    if (missing(x) || missing(y))
+      return Number(missing(x)) - Number(missing(y));
+    const order =
+      typeof x === "number" && typeof y === "number"
+        ? x - y
+        : String(x).localeCompare(String(y), undefined, {
+            numeric: true,
+            sensitivity: "base",
+          });
+    return by.down ? -order : order;
+  });
 }
 
 // The columns that cut their text short when it is too long: the name, and
@@ -173,6 +205,7 @@ export function ListTable<T>({
   empty,
   noun = "rows",
   name = noun,
+  sorted = null,
 }: {
   columns: ListColumn<T>[];
   rows: T[];
@@ -185,10 +218,24 @@ export function ListTable<T>({
   // The table's key in the address (?history-page=2): its title, lowercase,
   // which is the noun unless the title says something else ("History").
   name?: string;
+  // The order the table opens in, until a header is clicked. Absent, the
+  // rows keep the order they are given in.
+  sorted?: ListSort | null;
 }) {
+  const [by, setBy] = useState(sorted);
   // Every table pages, inside its panel, once it has more rows than the
   // smallest page; below that the pager does not show at all.
-  const { shown, pager } = usePagination(rows, `table:${noun}`, { url: name });
+  const { shown, pager } = usePagination(
+    ordered(rows, columns, by),
+    `table:${noun}`,
+    { url: name },
+  );
+  // A to Z first, the other way around on the next click, and always from
+  // the first page: the rows on this one are others now.
+  const sortBy = (key: string) => {
+    setBy({ key, down: by?.key === key && !by.down });
+    pager.onPage(0);
+  };
 
   // Measured after every render (the rows, a page, a refetch change what the
   // cells hold) and whenever the panel resizes; the widths only change when
@@ -273,8 +320,34 @@ export function ListTable<T>({
                   scope="col"
                   data-role={column.role}
                   title={clips(column) ? column.label : undefined}
+                  aria-sort={
+                    column.sort && by?.key === column.key
+                      ? by.down
+                        ? "descending"
+                        : "ascending"
+                      : undefined
+                  }
                 >
-                  {fit(i, column.label, clips(column))}
+                  {fit(
+                    i,
+                    column.sort ? (
+                      <button
+                        type="button"
+                        className={styles.sort}
+                        onClick={() => sortBy(column.key)}
+                      >
+                        {column.label}
+                        {by?.key === column.key && by.down ? (
+                          <ArrowDown aria-hidden />
+                        ) : (
+                          <ArrowUp aria-hidden />
+                        )}
+                      </button>
+                    ) : (
+                      column.label
+                    ),
+                    clips(column),
+                  )}
                 </th>
               ))}
             </tr>
