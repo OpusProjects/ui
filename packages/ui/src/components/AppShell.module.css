@@ -1,5 +1,6 @@
 .shell {
-  --uu-rail-width: 220px;
+  /* Wide enough for the longest product name (187px) on one line. */
+  --uu-rail-width: 240px;
   min-height: 100vh;
   padding-left: var(--uu-rail-width);
 }
@@ -46,6 +47,8 @@
   font-size: 20px;
   font-weight: 600;
   letter-spacing: -0.01em;
+  /* A name is read as one: it never breaks between its words. */
+  white-space: nowrap;
 }
 
 /* The product name as the way home: no link styling, a hint of underline

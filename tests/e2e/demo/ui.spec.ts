@@ -123,6 +123,30 @@ test("a chart, a tree and a failure say what they show", async ({ page }) => {
   await expect(page.getByRole("alert")).toContainText("Something broke");
 });
 
+test("a long product name takes one line of the menu", async ({ page }) => {
+  await page.evaluate(() => document.fonts.ready);
+  const box = async (of: Locator) => {
+    const found = await of.boundingBox();
+    if (!found) throw new Error("not on the page");
+    return found;
+  };
+  const name = page.getByRole("complementary").getByRole("link").first();
+  const line = (await box(name)).height;
+  // The demo's own name is short: one about as wide as the menu has room for.
+  await name.evaluate((link) => {
+    link.textContent = "Warehouse Planning";
+  });
+  const long = await box(name);
+  expect(long.width).toBeGreaterThan(187);
+  expect(long.height).toBe(line);
+  // The search box and the theme switch share the edges it stays within.
+  const search = await box(page.locator("aside button:has(kbd)"));
+  const theme = await box(page.getByRole("group", { name: "Theme" }));
+  expect(search.x).toBeCloseTo(theme.x, 0);
+  expect(search.width).toBeCloseTo(theme.width, 0);
+  expect(long.width).toBeLessThanOrEqual(theme.width);
+});
+
 test("nothing is wider than a phone", async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 800 });
   await expect(

@@ -4,8 +4,8 @@
   display: flex;
   align-items: center;
   gap: 8px;
-  /* Narrower than the menu and centred in it, under the centred name. */
-  width: 175px;
+  /* As wide as the theme switch at the menu's foot, so their edges line up. */
+  width: 192px;
   margin: 0 auto;
   padding: 7px 8px 7px 10px;
   border: 1px solid color-mix(in srgb, var(--uu-rail-ink) 22%, transparent);
