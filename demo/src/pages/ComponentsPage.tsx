@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { Activity, ChartBar, CircleCheck, Hand, List } from "lucide-react";
 import {
   Badge,
   BarList,
@@ -16,6 +17,7 @@ import {
   Notice,
   PageHeader,
   Panel,
+  SearchField,
   SegmentedSwitch,
   StatTile,
   Tree,
@@ -69,6 +71,7 @@ const HOUR = Array.from({ length: 13 }, (_, i) => ({
 }));
 
 type View = "chart" | "names";
+type Shown = "waiting" | "running" | "done";
 
 // The pieces no page of the demo needs on its own, each in a panel.
 export function ComponentsPage() {
@@ -76,6 +79,8 @@ export function ComponentsPage() {
   const [answer, setAnswer] = useState("Not asked yet");
   const [open, setOpen] = useState(false);
   const [view, setView] = useState<View>("chart");
+  const [shown, setShown] = useState<Shown>("waiting");
+  const [search, setSearch] = useState("");
   return (
     <>
       <PageHeader
@@ -150,8 +155,8 @@ export function ComponentsPage() {
           <SegmentedSwitch<View>
             label="View"
             options={[
-              { value: "chart", label: "Chart" },
-              { value: "names", label: "Names" },
+              { value: "chart", label: "Chart", icon: <ChartBar /> },
+              { value: "names", label: "Names", icon: <List /> },
             ]}
             value={view}
             onChange={setView}
@@ -170,6 +175,34 @@ export function ComponentsPage() {
         ) : (
           <LinesView label="Sites" lines={["North", "South"]} />
         )}
+      </Panel>
+      <Panel title="Requests">
+        <div
+          style={{
+            display: "flex",
+            flexWrap: "wrap",
+            alignItems: "flex-start",
+            gap: 12,
+          }}
+        >
+          <SegmentedSwitch<Shown>
+            label="Which requests"
+            size="regular"
+            options={[
+              { value: "waiting", label: "Waiting", icon: <Hand /> },
+              { value: "running", label: "Running", icon: <Activity /> },
+              { value: "done", label: "Done", icon: <CircleCheck /> },
+            ]}
+            value={shown}
+            onChange={setShown}
+          />
+          <SearchField
+            value={search}
+            onChange={setSearch}
+            label="Search requests"
+            placeholder="Search by name"
+          />
+        </div>
       </Panel>
       <Panel title="Temperature">
         <LineChart

@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { type ReactNode, useEffect, useState } from "react";
 import { Check, Copy } from "lucide-react";
 import { Button } from "./Page";
 import styles from "./CodeView.module.css";
@@ -257,15 +257,16 @@ export function LinesView({
 }
 
 // A choice between a few views of the same thing, side by side, the chosen
-// one lit: YAML | JSON, Hosts | Groups.
+// one lit: YAML | JSON, Hosts | Groups. Its options may carry an icon.
 export function SegmentedSwitch<T extends string>({
   options,
   value,
   onChange,
   label,
   disabled = false,
+  size = "compact",
 }: {
-  options: { value: T; label: string }[];
+  options: { value: T; label: string; icon?: ReactNode }[];
   value: T;
   onChange: (value: T) => void;
   // What is being chosen, for assistive technology: "Format".
@@ -273,9 +274,16 @@ export function SegmentedSwitch<T extends string>({
   // Shown but not usable where the choice does not apply, so the controls
   // beside it keep their places.
   disabled?: boolean;
+  // "regular" beside a regular SearchField: as tall as it is.
+  size?: "regular" | "compact";
 }) {
   return (
-    <div className={styles.switch} role="group" aria-label={label}>
+    <div
+      className={styles.switch}
+      data-size={size}
+      role="group"
+      aria-label={label}
+    >
       {options.map((option) => (
         <button
           key={option.value}
@@ -284,6 +292,7 @@ export function SegmentedSwitch<T extends string>({
           disabled={disabled}
           onClick={() => onChange(option.value)}
         >
+          {option.icon && <span aria-hidden>{option.icon}</span>}
           {option.label}
         </button>
       ))}

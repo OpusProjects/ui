@@ -1,4 +1,4 @@
-import { expect, test, type Page } from "@playwright/test";
+import { expect, test, type Locator, type Page } from "@playwright/test";
 
 // @opusprojects/ui: the look, on the demo's Components page and in the frame
 // every page shares.
@@ -101,6 +101,20 @@ test("a switch shows one view or the other", async ({ page }) => {
   ).toContainText("North");
   await machines.getByRole("button", { name: "Names" }).click();
   await expect(machines.getByLabel("Sites")).toHaveText("North\nSouth");
+});
+
+test("a regular switch is as tall as the search beside it", async ({
+  page,
+}) => {
+  const requests = panel(page, "Requests");
+  const choice = requests.getByRole("group", { name: "Which requests" });
+  const running = choice.getByRole("button", { name: "Running", exact: true });
+  await expect(running.locator("svg")).toBeVisible();
+  await running.click();
+  await expect(running).toHaveAttribute("aria-pressed", "true");
+  const height = async (of: Locator) => (await of.boundingBox())?.height ?? 0;
+  const search = await height(requests.getByRole("searchbox"));
+  expect(Math.abs((await height(choice)) - search)).toBeLessThan(1);
 });
 
 test("a chart, a tree and a failure say what they show", async ({ page }) => {
