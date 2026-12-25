@@ -71,7 +71,7 @@
 
 .version {
   font-family: var(--uu-font-mono);
-  font-size: 13px;
+  font-size: 14px;
   opacity: 0.75;
 }
 
@@ -123,7 +123,7 @@
   padding: 9px 10px 9px 20px;
   border-radius: var(--uu-radius-small);
   color: inherit;
-  font-size: 14px;
+  font-size: 15px;
   font-weight: 500;
   text-decoration: none;
 }
@@ -226,6 +226,7 @@
   .nav .item {
     flex: none;
     width: auto;
+    white-space: nowrap;
   }
 
   /* The foot becomes the bar's last row: the theme switch at its end.
