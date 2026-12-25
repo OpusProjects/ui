@@ -167,3 +167,24 @@ test("nothing is wider than a phone", async ({ page }) => {
   );
   expect(overflow).toBe(0);
 });
+
+test("a click on a header orders the rows, and another turns them around", async ({
+  page,
+}) => {
+  const volumes = panel(page, "Volumes");
+  const header = volumes.getByRole("columnheader", { name: "Volume" });
+  const first = volumes.locator("tbody tr").first();
+  await header.getByRole("button").click();
+  await expect(header).toHaveAttribute("aria-sort", "ascending");
+  await expect(first).toContainText("volume-0001");
+  // From any page, back to the first one.
+  await volumes.getByRole("button", { name: "Next volumes" }).click();
+  await header.getByRole("button").click();
+  await expect(header).toHaveAttribute("aria-sort", "descending");
+  await expect(first).toContainText("volume-1023");
+  await expect(page).not.toHaveURL(/volumes-page/);
+  const used = volumes.getByRole("columnheader", { name: "Used" });
+  await used.getByRole("button").click();
+  await expect(header).not.toHaveAttribute("aria-sort");
+  await expect(first).toContainText("None");
+});

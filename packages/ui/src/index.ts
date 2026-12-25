@@ -80,6 +80,7 @@ export {
   ListTable,
   ListTag,
   type ListColumn,
+  type ListSort,
 } from "./components/ListTable";
 export {
   QuickSearch,

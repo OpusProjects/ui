@@ -45,6 +45,7 @@ const COLUMNS: ListColumn<Volume>[] = [
     label: "Volume",
     role: "name",
     title: (v) => v.name,
+    sort: (v) => v.name,
     render: (v) => (
       <ListName
         name={v.name}
@@ -60,6 +61,7 @@ const COLUMNS: ListColumn<Volume>[] = [
     key: "used",
     label: "Used",
     numeric: true,
+    sort: (v) => v.used,
     render: (v) =>
       v.used === 0 ? <ListSoft>None</ListSoft> : formatBytes(v.used),
   },

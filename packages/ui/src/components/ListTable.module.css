@@ -29,6 +29,48 @@
   white-space: nowrap;
 }
 
+/* A header that orders the rows. Its arrow always takes its place, so the
+   columns do not move when the order changes: seen on the column in use, and
+   faintly on the one under the pointer. */
+.sort {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 0;
+  border: 0;
+  border-radius: 4px;
+  background: none;
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+}
+
+.sort svg {
+  flex: none;
+  width: 14px;
+  height: 14px;
+  opacity: 0;
+}
+
+.sort:hover,
+.table [aria-sort] .sort {
+  color: var(--uu-ink);
+}
+
+.sort:hover svg {
+  opacity: 0.5;
+}
+
+.table [aria-sort] .sort svg {
+  opacity: 1;
+}
+
+/* Inside the button: the cell around it cuts what passes its edge. */
+.sort:focus-visible {
+  outline: 2px solid var(--uu-accent);
+  outline-offset: -2px;
+}
+
 .table tbody th,
 .table td {
   padding: 9px 12px 9px 0;
