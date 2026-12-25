@@ -314,6 +314,19 @@ test("the metrics page charts the traffic after three samples", async ({
   await expect(page.locator("main")).toContainText("/api/v1/jobs/{id}/run");
 });
 
+test("a name in a table is underlined only when it is a link", async ({
+  page,
+}) => {
+  await page.goto("/config");
+  const link = page.getByRole("row").getByRole("link", { name: "vault" });
+  await expect(link).toHaveCSS("text-decoration-line", "underline");
+  await expect(link).toHaveCSS("font-weight", "400");
+  await page.goto("/components");
+  const plain = page.getByRole("row").getByText("volume-0001");
+  await expect(plain).toHaveCSS("text-decoration-line", "none");
+  await expect(plain).toHaveCSS("font-weight", "400");
+});
+
 test("the configuration says who may sign in", async ({ page }) => {
   await page.goto("/config");
   await expect(page.locator("main")).toContainText("LDAPS");

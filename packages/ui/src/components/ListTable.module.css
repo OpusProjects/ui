@@ -105,12 +105,19 @@
   display: block;
   min-width: 0;
   color: var(--uu-accent-strong);
-  font-weight: 500;
-  text-decoration: none;
+  font-weight: 400;
+}
+
+/* A name that leads somewhere reads as the other links of its row do:
+   underlined at rest, a thicker line when pointed at. One that does not has
+   no underline to promise it. */
+a.name {
+  text-decoration: underline;
+  text-underline-offset: 2px;
 }
 
 a.name:hover {
-  text-decoration: underline;
+  text-decoration-thickness: 2px;
 }
 
 .label {
