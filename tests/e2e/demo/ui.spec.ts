@@ -54,6 +54,26 @@ test("a dialog takes the focus and Escape gives it back", async ({ page }) => {
   await expect(opener).toBeFocused();
 });
 
+test("the page behind a dialog gets darker, in both themes", async ({
+  page,
+}) => {
+  const veil = async (colour: string) => {
+    await page.getByRole("button", { name: "Open a dialog" }).click();
+    const dialog = page.getByRole("dialog", { name: "A dialog" });
+    await expect(dialog.locator("..")).toHaveCSS("background-color", colour);
+    await page.keyboard.press("Escape");
+    await expect(dialog).toHaveCount(0);
+  };
+  await page.emulateMedia({ colorScheme: "light" });
+  await veil("rgba(27, 37, 51, 0.35)");
+  // Dark because the system is, then because it was chosen here.
+  await page.emulateMedia({ colorScheme: "dark" });
+  await veil("rgba(0, 0, 0, 0.55)");
+  await page.emulateMedia({ colorScheme: "light" });
+  await page.getByRole("button", { name: "Dark" }).click();
+  await veil("rgba(0, 0, 0, 0.55)");
+});
+
 test("a question is answered by its action, not by Enter", async ({ page }) => {
   const asking = panel(page, "Asking first");
   const answer = page.getByTestId("answer");
