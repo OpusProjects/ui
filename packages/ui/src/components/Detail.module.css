@@ -87,8 +87,17 @@
   cursor: pointer;
 }
 
+/* Beside its value it stands on the same line of text: flex-start, which
+   "Show fewer" needs alone in the column, would override the baseline of
+   .line and leave it a little higher than the value. */
+.line > .more {
+  align-self: baseline;
+}
+
+/* The same gap under the text as the links have. */
 .more:hover {
   text-decoration: underline;
+  text-underline-offset: 2px;
 }
 
 .more:focus-visible {

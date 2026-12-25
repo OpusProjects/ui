@@ -5,6 +5,7 @@ import {
   BarList,
   Button,
   ChipList,
+  CopyField,
   EmptyState,
   KpiRow,
   LineChart,
@@ -119,6 +120,13 @@ export function ComponentsPage() {
         </p>
         <ChipList items={["web", "db", "cache", "mail", "backup"]} limit={3} />
         <ValueList values={["one.example.net", "two.example.net"]} mono />
+        <ValueList values={["Reception", "Loading bay", "Office", "Yard"]} />
+      </Panel>
+      <Panel title="Address">
+        <CopyField
+          label="Address"
+          value="https://warehouse.example.net/api/events"
+        />
       </Panel>
       <Panel title="Asking first">
         <Button

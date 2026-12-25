@@ -94,6 +94,42 @@ test("a list of chips folds what does not fit", async ({ page }) => {
   await expect(words.getByText("two.example.net")).toBeVisible();
 });
 
+test("the button of a folded list stands on the line of its value", async ({
+  page,
+}) => {
+  await page.evaluate(() => document.fonts.ready);
+  const words = panel(page, "Words");
+  // Where the text of an element stands: an empty box with no height, put
+  // after the text, sits on its baseline.
+  const baseline = (of: Locator) =>
+    of.evaluate((element) => {
+      const probe = document.createElement("span");
+      probe.style.display = "inline-block";
+      element.append(probe);
+      const { bottom } = probe.getBoundingClientRect();
+      probe.remove();
+      return bottom;
+    });
+  // A value in the page's own type, which is larger than the button's.
+  const value = await baseline(words.getByText("Reception"));
+  const more = await baseline(words.getByRole("button", { name: "+3 more" }));
+  expect(Math.abs(more - value)).toBeLessThan(0.5);
+});
+
+test("a field copies its value and says so", async ({ page, context }) => {
+  await context.grantPermissions(["clipboard-read", "clipboard-write"]);
+  const address = panel(page, "Address");
+  await address.getByRole("button", { name: "Copy the address" }).click();
+  await expect(address.getByRole("status")).toHaveText("Copied");
+  const copied = await page.evaluate(() => navigator.clipboard.readText());
+  expect(copied).toBe("https://warehouse.example.net/api/events");
+  // Only for a moment: the button is then ready for the next copy.
+  await expect(
+    address.getByRole("button", { name: "Copy the address" }),
+  ).toBeVisible();
+  await expect(address.getByRole("status")).toBeEmpty();
+});
+
 test("a switch shows one view or the other", async ({ page }) => {
   const machines = panel(page, "Machines");
   await expect(
