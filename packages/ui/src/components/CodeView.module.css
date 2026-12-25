@@ -75,7 +75,7 @@
 }
 
 .switch[data-size="regular"] {
-  min-height: 44px;
+  min-height: 36px;
 }
 
 .switch[data-size="regular"] button {
@@ -86,6 +86,13 @@
 .switch[data-size="regular"] svg {
   width: 16px;
   height: 16px;
+}
+
+/* As tall as the search field, which grows here to fit a finger. */
+@media (max-width: 760px) {
+  .switch[data-size="regular"] {
+    min-height: 44px;
+  }
 }
 
 /* A phone: the whole line, so that three options with icons still fit. */

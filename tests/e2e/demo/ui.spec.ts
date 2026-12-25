@@ -113,8 +113,16 @@ test("a regular switch is as tall as the search beside it", async ({
   await running.click();
   await expect(running).toHaveAttribute("aria-pressed", "true");
   const height = async (of: Locator) => (await of.boundingBox())?.height ?? 0;
-  const search = await height(requests.getByRole("searchbox"));
-  expect(Math.abs((await height(choice)) - search)).toBeLessThan(1);
+  const search = requests.getByRole("searchbox");
+  const difference = async () =>
+    Math.abs((await height(choice)) - (await height(search)));
+  expect(await difference()).toBeLessThan(1);
+  expect(await height(choice)).toBeLessThan(40);
+  // A finger needs more room than a pointer.
+  await page.setViewportSize({ width: 390, height: 800 });
+  await expect.poll(() => height(choice)).toBeGreaterThanOrEqual(44);
+  expect(await height(search)).toBeGreaterThanOrEqual(44);
+  expect(await difference()).toBeLessThan(1);
 });
 
 test("a chart, a tree and a failure say what they show", async ({ page }) => {

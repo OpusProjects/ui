@@ -63,7 +63,7 @@
 
 .search input {
   width: 100%;
-  padding: 10px 12px 10px 38px;
+  padding: 6px 12px 6px 38px;
   border: 1px solid var(--uu-line);
   border-radius: var(--uu-radius-small);
   background: var(--uu-surface);
@@ -85,6 +85,13 @@
   left: 10px;
   width: 15px;
   height: 15px;
+}
+
+/* Up to a phone or a small tablet: taller, since a finger needs the room. */
+@media (max-width: 760px) {
+  .search:not([data-size="compact"]) input {
+    padding-block: 10px;
+  }
 }
 
 .search input:focus-visible {
