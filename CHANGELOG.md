@@ -7,6 +7,15 @@ adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 `@opusprojects/ui` and `@opusprojects/console` share the version of this repository, and each app
 pins the release it was tested with.
 
+## [0.11.0](https://github.com/OpusProjects/ui/compare/v0.10.0...v0.11.0) (2026-12-25)
+
+
+### Added
+
+* make the text and the theme icons of the menu a little larger ([#93](https://github.com/OpusProjects/ui/issues/93)) ([62955f4](https://github.com/OpusProjects/ui/commit/62955f421dd81a3e08d2ca5c8f0326ee4d7c44e7))
+* order a table by a click on its headers ([#91](https://github.com/OpusProjects/ui/issues/91)) ([854b29e](https://github.com/OpusProjects/ui/commit/854b29ecf3a9dd1252df84246e4e0294bbc470aa))
+* widen the menu, count the options of a switch and light up table rows ([#94](https://github.com/OpusProjects/ui/issues/94)) ([7230d92](https://github.com/OpusProjects/ui/commit/7230d9225aa522a2903ca17051467e7d8bc2bb2b))
+
 ## [0.10.0](https://github.com/OpusProjects/ui/compare/v0.9.0...v0.10.0) (2026-12-25)
 
 
