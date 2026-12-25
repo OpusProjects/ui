@@ -17,6 +17,8 @@ import {
   ThemeSwitch,
 } from "@opusprojects/ui";
 import { useMetricsSampler } from "../lib/metrics";
+import { SessionDialog } from "./SessionDialog";
+import { SignOutForm } from "./SignOutForm";
 
 // One entry of the menu, and the page at its path.
 export interface AppSection {
@@ -131,18 +133,14 @@ function App({
             label="API docs"
           />
           {me?.method !== "open" && (
-            // A plain form post: the service ends the session server side
-            // and sends the browser to its sign-in page, which returns here
-            // (next) rather than to the API's own pages.
-            <form method="post" action="/api/v1/logout">
-              <input type="hidden" name="next" value="/" />
+            <SignOutForm>
               <RailItem
                 as="button"
                 type="submit"
                 icon={<LogOut />}
                 label="Sign out"
               />
-            </form>
+            </SignOutForm>
           )}
         </>
       }
@@ -159,6 +157,8 @@ function App({
         {routes}
         <Route path="*" element={<Navigate to="/" replace />} />
       </Routes>
+      {/* Over whatever page is open; nothing until a session is ending. */}
+      <SessionDialog />
     </AppShell>
   );
 }

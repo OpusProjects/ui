@@ -28,6 +28,7 @@ import {
   useConfirm,
   type ListColumn,
 } from "@opusprojects/ui";
+import { shortenSession } from "../api";
 import { ICONS } from "../icons";
 
 interface Volume {
@@ -148,6 +149,11 @@ export function ComponentsPage() {
           Remove
         </Button>
         <p data-testid="answer">{answer}</p>
+      </Panel>
+      <Panel title="Session">
+        <Button onClick={() => void shortenSession()}>
+          End it in a minute
+        </Button>
       </Panel>
       <Panel title="Tree">
         <Tree

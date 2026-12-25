@@ -42,9 +42,11 @@ packages/
     └── src/
         ├── components/     App (startApp), Overview, ListPage, ListToolbar,
         │                   OrderMenu, Health, Projects, Credentials, Metrics,
-        │                   RunHistory, RunAllButton, SignIn
+        │                   RunHistory, RunAllButton, SignIn, SignOutForm,
+        │                   SessionDialog
         └── lib/
             ├── http.ts         openapi-fetch session middleware and unwrap()
+            ├── sessionEnd.ts   when the session ends, and the seconds left
             ├── health.ts       sync_health → fresh / stale / failing / pending
             ├── prometheus.ts   exposition parser, rates, histogram quantiles
             ├── metrics.ts      in-browser /metrics sampler (10 s, last 30 min)
