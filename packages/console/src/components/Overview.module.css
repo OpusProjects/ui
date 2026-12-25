@@ -157,7 +157,8 @@
   background: var(--uu-stale);
 }
 
-.issues a {
+.issues a,
+.more a {
   /* The app's link colour, as on the cards' links: each line is a way in. */
   color: var(--uu-accent-strong);
   text-decoration: none;
@@ -171,8 +172,31 @@
   vertical-align: -1px;
 }
 
-.issues a:hover {
+.issues a:hover,
+.more a:hover {
   text-decoration: underline;
+}
+
+/* The way to the issues the list leaves out: a last line under it, its text
+   starting where the issues' text does. */
+.more {
+  margin: 10px 0 0;
+  padding: 11px 0 0 18px;
+  border-top: 1px solid var(--uu-line);
+  font-size: 14px;
+  font-weight: 500;
+}
+
+.more a:hover {
+  text-underline-offset: 2px;
+}
+
+/* It leads to a page of the app, so a caret rather than the link icon. */
+.more a svg {
+  width: 14px;
+  height: 14px;
+  margin-left: 3px;
+  vertical-align: -2px;
 }
 
 .issues b {

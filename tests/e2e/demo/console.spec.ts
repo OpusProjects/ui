@@ -53,6 +53,40 @@ test("the overview names what needs a person, worst first", async ({
   await expect(page).toHaveURL(/\/jobs\/backup-report$/);
 });
 
+test("a short list of what needs attention links to the rest", async ({
+  page,
+}) => {
+  const attention = page
+    .locator("section")
+    .filter({ has: page.getByRole("heading", { name: "Needs attention" }) });
+  const issues = attention.getByRole("listitem");
+  const more = attention.getByRole("link", { name: /^See all/ });
+  // The demo's own three are all listed: there is no rest to go to.
+  await page.goto("/");
+  await expect(issues).toHaveCount(3);
+  await expect(more).toHaveCount(0);
+  // The same service with five more late jobs, ahead of the failing one.
+  await page.route("**/api/v1/jobs", async (route) => {
+    const response = await route.fetch();
+    const jobs = (await response.json()) as { id: string }[];
+    const late = jobs.find((job) => job.id === "certificates");
+    const others = [1, 2, 3, 4, 5].map((n) => ({
+      ...late,
+      id: `certificates-${n}`,
+      title: `certificates-${n}`,
+    }));
+    await route.fulfill({ response, json: [...others, ...jobs] });
+  });
+  await page.reload();
+  // Five of the seven jobs, the failing one among them, and the project.
+  await expect(issues).toHaveCount(6);
+  await expect(issues.first()).toHaveText("Job backup-report is failing");
+  await expect(more).toHaveText("See all 7 jobs that need attention");
+  await more.click();
+  await expect(page).toHaveURL(/\/jobs$/);
+  await expect(page.locator("h1")).toContainText("Jobs");
+});
+
 test("the menu marks the page it is on, and an unknown one leads home", async ({
   page,
 }) => {
