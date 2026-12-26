@@ -29,8 +29,8 @@
   /* The line of the selected item: the aqua of the dark theme in both, as
      the menu is dark in both. */
   --uu-rail-mark: #3fb6bf;
-  /* What is set into the menu, the search box and the theme switch: darker
-     than the menu here, and lighter than it in the dark theme. */
+  /* The track of the theme switch: darker than the menu here, so that the
+     chosen option stands out, and lighter than it in the dark theme. */
   --uu-rail-field: color-mix(in srgb, #000 24%, var(--uu-rail));
   /* The chosen option of the theme switch. */
   --uu-rail-chosen: #1d406c;
