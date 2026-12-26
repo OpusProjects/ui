@@ -309,7 +309,25 @@ test("the row under the pointer lights up, and only that one", async ({
   // One colour, all the way across.
   expect(await colours(rows.nth(0))).toHaveLength(1);
   expect(await colours(rows.nth(1))).toEqual([plain]);
-  // It is drawn a little past the table, and the page is no wider for it.
+  // As long as the lines between the rows, and past the text at both ends.
+  const { row, line, first } = await rows.nth(0).evaluate((tr) => {
+    const x = (el: Element) => {
+      const { left, right } = el.getBoundingClientRect();
+      return [Math.round(left), Math.round(right)];
+    };
+    const cell = tr.firstElementChild!;
+    return {
+      row: x(tr),
+      line: x(tr.closest("table")!),
+      first: Math.round(
+        cell.firstElementChild!.getBoundingClientRect().left -
+          cell.getBoundingClientRect().left,
+      ),
+    };
+  });
+  expect(row).toEqual(line);
+  expect(first).toBe(10);
+  // The page is no wider for it.
   const overflow = await page.evaluate(
     () =>
       document.documentElement.scrollWidth -

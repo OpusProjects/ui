@@ -67,6 +67,9 @@ const NAME_SHARE = 36;
 // table cannot give every column room to breathe, and falls back to even
 // shares (`widths`).
 const MIN_GAP = 24;
+// How far the lines and the lit row go past the text, at each end of the
+// table: the padding of the first and the last cells (ListTable.module.css).
+const EDGE = 10;
 
 // The least a column that cuts its text short is cut to: below it there is
 // too little left to read, and the table falls back to even shares instead.
@@ -103,24 +106,27 @@ function fitted(
 ) {
   const gaps = content.length - 1;
   if (gaps === 0 || total === 0) return null;
+  // What the cells have for their text, without the table's own edges.
+  const inner = total - 2 * EDGE;
   let capped = content.map((width, i) =>
-    i === nameAt ? Math.min(width, (total * NAME_SHARE) / 100) : width,
+    i === nameAt ? Math.min(width, (inner * NAME_SHARE) / 100) : width,
   );
   const clipped = capped.filter((_, i) => clip[i]);
   const room =
-    total -
+    inner -
     gaps * MIN_GAP -
     capped.filter((_, i) => !clip[i]).reduce((a, b) => a + b, 0);
   if (room < clipped.length * MIN_CLIP) return null;
   const most = level(clipped, room);
   capped = capped.map((width, i) => (clip[i] ? Math.min(width, most) : width));
-  const gap = (total - capped.reduce((a, b) => a + b, 0)) / gaps;
+  const gap = (inner - capped.reduce((a, b) => a + b, 0)) / gaps;
   // Rounding only: the cut above leaves exactly MIN_GAP.
   if (gap < MIN_GAP - 0.01) return null;
-  return capped.map(
-    (width, i) =>
-      `${Number((((i === gaps ? width : width + gap) / total) * 100).toFixed(4))}%`,
-  );
+  return capped.map((width, i) => {
+    const edge = i === 0 || i === gaps ? EDGE : 0;
+    const whole = edge + width + (i === gaps ? 0 : gap);
+    return `${Number(((whole / total) * 100).toFixed(4))}%`;
+  });
 }
 
 // Width of each column, in percent, before the cells are measured, and when
