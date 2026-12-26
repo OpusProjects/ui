@@ -339,3 +339,38 @@ test("the row under the pointer lights up, and only that one", async ({
   await expect.poll(() => colours(rows.nth(1))).not.toContain(plain);
   expect(await colours(rows.nth(0))).toEqual([plain]);
 });
+
+test("a table opens with the rows that suit the height of the window", async ({
+  page,
+}) => {
+  const volumes = panel(page, "Volumes");
+  const rows = volumes.locator("tbody tr");
+  await expect(rows.first()).toBeVisible();
+  const { top, height } = await rows.first().evaluate((row) => {
+    const box = row.getBoundingClientRect();
+    return { top: box.top + window.scrollY, height: box.height };
+  });
+  // Under the last row, the pager and the margins of the page: 92px.
+  const open = async (fitting: number) => {
+    await page.setViewportSize({
+      width: 1280,
+      height: Math.ceil(top + 92 + (fitting + 0.5) * height),
+    });
+    await page.reload();
+  };
+  // Two rows of free space are no reason for ten more.
+  await open(12);
+  await expect(rows).toHaveCount(10);
+  // Four are: twenty, and a little scrolling.
+  await open(14);
+  await expect(rows).toHaveCount(20);
+  // Further up only what fits: not fifty where thirty do.
+  await open(30);
+  await expect(rows).toHaveCount(20);
+  await open(52);
+  await expect(rows).toHaveCount(50);
+  // What the reader chooses is kept, whatever the window.
+  await volumes.getByRole("combobox").selectOption("10");
+  await page.reload();
+  await expect(rows).toHaveCount(10);
+});

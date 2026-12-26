@@ -71,6 +71,10 @@ const MIN_GAP = 24;
 // table: the padding of the first and the last cells (ListTable.module.css).
 const EDGE = 10;
 
+// What a page has under the last row of its table: the pager, the panel's
+// edge and the page's own margin.
+const BELOW = 92;
+
 // The least a column that cuts its text short is cut to: below it there is
 // too little left to read, and the table falls back to even shares instead.
 const MIN_CLIP = 48;
@@ -229,12 +233,15 @@ export function ListTable<T>({
   sorted?: ListSort | null;
 }) {
   const [by, setBy] = useState(sorted);
+  // How many rows fit in the window, from where this table starts on its page:
+  // measured once, when its first rows are there, before they are painted.
+  const [fitting, setFitting] = useState<number>();
   // Every table pages, inside its panel, once it has more rows than the
   // smallest page; below that the pager does not show at all.
   const { shown, pager } = usePagination(
     ordered(rows, columns, by),
     `table:${noun}`,
-    { url: name },
+    { url: name, fitting },
   );
   // A to Z first, the other way around on the next click, and always from
   // the first page: the rows on this one are others now.
@@ -247,6 +254,18 @@ export function ListTable<T>({
   // cells hold) and whenever the panel resizes; the widths only change when
   // the measurement does, so measuring again settles at once.
   const table = useRef<HTMLTableElement>(null);
+  const none = rows.length === 0;
+  useLayoutEffect(() => {
+    const body = table.current?.tBodies[0];
+    const row = body?.rows[0];
+    if (!body || !row) return;
+    const top = body.getBoundingClientRect().top + window.scrollY;
+    setFitting(
+      Math.floor(
+        (window.innerHeight - top - BELOW) / row.getBoundingClientRect().height,
+      ),
+    );
+  }, [none]);
   const [measured, setMeasured] = useState<string[] | null>(null);
   useLayoutEffect(() => {
     const el = table.current;
@@ -293,7 +312,7 @@ export function ListTable<T>({
     };
   });
 
-  if (rows.length === 0) return <p className={styles.empty}>{empty}</p>;
+  if (none) return <p className={styles.empty}>{empty}</p>;
   const width = measured ?? widths(columns);
   // Every cell's content in one measurable box: its natural width is what
   // the column is sized to (scrollWidth, so a clipped one still counts whole).
