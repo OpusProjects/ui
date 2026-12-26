@@ -257,6 +257,20 @@
   letter-spacing: -0.01em;
 }
 
+/* The same small box as the numbers of a switch (CodeView.module.css), so
+   that a count looks alike wherever it is. */
+.panelCount {
+  min-width: 20px;
+  padding: 0 5px;
+  border-radius: 5px;
+  background: color-mix(in srgb, var(--uu-ink-soft) 16%, transparent);
+  font-size: 13px;
+  letter-spacing: normal;
+  line-height: 20px;
+  text-align: center;
+  font-variant-numeric: tabular-nums;
+}
+
 .panelDescription {
   margin: 4px 0 0;
   color: var(--uu-ink-soft);

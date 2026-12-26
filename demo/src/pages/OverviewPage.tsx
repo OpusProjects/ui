@@ -60,6 +60,7 @@ export function OverviewPage() {
   const issues = jobIssues
     .sort((a, b) => a.severity - b.severity)
     .slice(0, JOBS_NAMED);
+  const jobsLeftOut = jobIssues.length - issues.length;
   for (const project of projects.data ?? [])
     if (projectState(project) === "failing")
       issues.push({
@@ -127,6 +128,7 @@ export function OverviewPage() {
           link={link}
           failed={jobs.error?.message}
           loading={jobs.isPending || projects.isPending}
+          total={issues.length + jobsLeftOut}
           more={
             jobIssues.length > JOBS_NAMED
               ? {

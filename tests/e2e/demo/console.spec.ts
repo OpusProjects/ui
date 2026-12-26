@@ -65,6 +65,8 @@ test("a short list of what needs attention links to the rest", async ({
   await page.goto("/");
   await expect(issues).toHaveCount(3);
   await expect(more).toHaveCount(0);
+  const title = attention.getByRole("heading");
+  await expect(title).toContainText("Needs attention3");
   // The same service with five more late jobs, ahead of the failing one.
   await page.route("**/api/v1/jobs", async (route) => {
     const response = await route.fetch();
@@ -82,6 +84,8 @@ test("a short list of what needs attention links to the rest", async ({
   await expect(issues).toHaveCount(6);
   await expect(issues.first()).toHaveText("Job backup-report is failing");
   await expect(more).toHaveText("See all 7 jobs that need attention");
+  // The number after the title counts those left out too.
+  await expect(title).toContainText("Needs attention8");
   await more.click();
   await expect(page).toHaveURL(/\/jobs$/);
   await expect(page.locator("h1")).toContainText("Jobs");

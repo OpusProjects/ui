@@ -170,6 +170,7 @@ export function NeedsAttention({
   failed,
   loading,
   more,
+  total = issues.length,
 }: {
   hint: string;
   issues: Issue[];
@@ -182,10 +183,18 @@ export function NeedsAttention({
   // under the list ("See all 29 problems") that links to the page with the
   // rest. Left out when every issue is listed.
   more?: { to: string; text: string };
+  // How many there are in all, for the number after the title: an app that
+  // lists only its first issues counts the rest too. Defaults to the issues
+  // given. The number is left out while it is unknown, and at zero.
+  total?: number;
 }) {
   const sorted = [...issues].sort((a, b) => a.severity - b.severity);
   return (
-    <Panel title="Needs attention" hint={hint}>
+    <Panel
+      title="Needs attention"
+      count={failed || loading || total === 0 ? undefined : total}
+      hint={hint}
+    >
       {failed ? (
         <p className={styles.allClear}>Not checked: {failed}</p>
       ) : loading ? (

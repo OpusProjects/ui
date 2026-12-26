@@ -148,6 +148,8 @@ interface PanelProps {
   // Optional: a panel whose content carries its own headings (two columns,
   // each with a title) leaves it out.
   title?: string;
+  // How many things the panel is about, in a small box after the title.
+  count?: number;
   // Behind an info icon after the title: how the content is worked out.
   hint?: string;
   description?: ReactNode;
@@ -160,6 +162,7 @@ interface PanelProps {
 // A titled block of a detail or settings page.
 export function Panel({
   title,
+  count,
   hint,
   description,
   aside,
@@ -175,6 +178,9 @@ export function Panel({
           <div>
             <h2 className={styles.panelTitle}>
               {title}
+              {count != null && (
+                <span className={styles.panelCount}>{formatCount(count)}</span>
+              )}
               {hint && <InfoHint text={hint} />}
             </h2>
             {description && (
