@@ -271,6 +271,15 @@
   font-variant-numeric: tabular-nums;
 }
 
+/* Centred, the box sits on the middle of the capitals, and a title is nearly
+   all small letters, whose middle is lower: it looked too high. The info icon
+   after it goes down with it, so that the two stay level. */
+.panelCount,
+.panelCount + * {
+  position: relative;
+  top: 1px;
+}
+
 .panelDescription {
   margin: 4px 0 0;
   color: var(--uu-ink-soft);
