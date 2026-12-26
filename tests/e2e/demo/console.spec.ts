@@ -53,6 +53,47 @@ test("the overview names what needs a person, worst first", async ({
   await expect(page).toHaveURL(/\/jobs\/backup-report$/);
 });
 
+test("a short list of what needs attention links to the rest", async ({
+  page,
+}) => {
+  const attention = page
+    .locator("section")
+    .filter({ has: page.getByRole("heading", { name: "Needs attention" }) });
+  const issues = attention.getByRole("listitem");
+  const more = attention.getByRole("link", { name: /^See all/ });
+  // The demo's own three are all listed: there is no rest to go to.
+  await page.goto("/");
+  await expect(issues).toHaveCount(3);
+  await expect(more).toHaveCount(0);
+  const title = attention.getByRole("heading");
+  await expect(title).toContainText("Needs attention3");
+  // The same service with five more late jobs, ahead of the failing one.
+  await page.route("**/api/v1/jobs", async (route) => {
+    const response = await route.fetch();
+    const jobs = (await response.json()) as { id: string }[];
+    const late = jobs.find((job) => job.id === "certificates");
+    const others = [1, 2, 3, 4, 5].map((n) => ({
+      ...late,
+      id: `certificates-${n}`,
+      title: `certificates-${n}`,
+    }));
+    await route.fulfill({ response, json: [...others, ...jobs] });
+  });
+  await page.reload();
+  // Five of the seven jobs, the failing one among them, and the project.
+  await expect(issues).toHaveCount(6);
+  await expect(issues.first()).toHaveText("Job backup-report is failing");
+  await expect(more).toHaveText("See all 7 jobs that need attention");
+  // It starts where the title does, not where the issues' text does.
+  const left = async (l: typeof more) => (await l.boundingBox())!.x;
+  expect(await left(more)).toBeCloseTo(await left(title), 0);
+  // The number after the title counts those left out too.
+  await expect(title).toContainText("Needs attention8");
+  await more.click();
+  await expect(page).toHaveURL(/\/jobs$/);
+  await expect(page.locator("h1")).toContainText("Jobs");
+});
+
 test("the menu marks the page it is on, and an unknown one leads home", async ({
   page,
 }) => {
@@ -79,6 +120,79 @@ test("a restricted caller's menu leaves the admin pages out", async ({
     0,
   );
   await expect(page.getByRole("link", { name: "Metrics" })).toBeVisible();
+  await expect(page.getByRole("button", { name: "Sign out" })).toBeVisible();
+});
+
+for (const [device, width] of [
+  ["computer", 1280],
+  ["phone", 390],
+] as const)
+  test(`the menu keeps still while the version loads, on a ${device}`, async ({
+    page,
+  }) => {
+    // A first visit: this browser remembers no version yet, and the answer
+    // that carries it waits until it is let through.
+    let answer = () => {};
+    const held = new Promise<void>((resolve) => {
+      answer = resolve;
+    });
+    await page.route("**/api/v1/", async (route) => {
+      await held;
+      await route.continue();
+    });
+    await page.setViewportSize({ width, height: 800 });
+    await page.goto("/jobs");
+    const menu = page.getByRole("complementary");
+    const places = async () => {
+      // A font that arrives moves things a little, whatever the version does.
+      await page.evaluate(() => document.fonts.ready);
+      return {
+        first: await menu.getByRole("link", { name: "Overview" }).boundingBox(),
+        search: await menu.locator("button[aria-keyshortcuts]").boundingBox(),
+      };
+    };
+    await expect(page.locator("article h2").first()).toBeVisible();
+    await expect(menu.getByText("v1.2.3")).toHaveCount(0);
+    const before = await places();
+    expect(before.first).not.toBeNull();
+    expect(before.search).not.toBeNull();
+    answer();
+    await expect(menu.getByText("v1.2.3")).toBeVisible();
+    expect(await places()).toEqual(before);
+  });
+
+test("a reload shows the last version until the server says another", async ({
+  page,
+}) => {
+  await page.goto("/jobs");
+  const menu = page.getByRole("complementary");
+  await expect(menu.getByText("v1.2.3")).toBeVisible();
+  // The service was updated, and its answer waits until it is let through.
+  let answer = () => {};
+  const held = new Promise<void>((resolve) => {
+    answer = resolve;
+  });
+  await page.route("**/api/v1/", async (route) => {
+    await held;
+    await route.fulfill({ json: { version: "1.3.0" } });
+  });
+  await page.reload();
+  await expect(menu.getByText("v1.2.3")).toBeVisible();
+  answer();
+  await expect(menu.getByText("v1.3.0")).toBeVisible();
+  await expect(menu.getByText("v1.2.3")).toHaveCount(0);
+  // The new one is what is remembered: it shows with no answer at all.
+  await page.route("**/api/v1/", () => {});
+  await page.reload();
+  await expect(menu.getByText("v1.3.0")).toBeVisible();
+});
+
+test("Sign out is in the menu before it is known who this is", async ({
+  page,
+}) => {
+  // Who this is stays unanswered for the whole test.
+  await page.route("**/api/v1/auth", () => {});
+  await page.goto("/");
   await expect(page.getByRole("button", { name: "Sign out" })).toBeVisible();
 });
 
@@ -205,6 +319,19 @@ test("the metrics page charts the traffic after three samples", async ({
     page.getByLabel(/^Incoming requests \(per minute\), latest/),
   ).toBeVisible();
   await expect(page.locator("main")).toContainText("/api/v1/jobs/{id}/run");
+});
+
+test("a name in a table is underlined only when it is a link", async ({
+  page,
+}) => {
+  await page.goto("/config");
+  const link = page.getByRole("row").getByRole("link", { name: "vault" });
+  await expect(link).toHaveCSS("text-decoration-line", "underline");
+  await expect(link).toHaveCSS("font-weight", "400");
+  await page.goto("/components");
+  const plain = page.getByRole("row").getByText("volume-0001");
+  await expect(plain).toHaveCSS("text-decoration-line", "none");
+  await expect(plain).toHaveCSS("font-weight", "400");
 });
 
 test("the configuration says who may sign in", async ({ page }) => {

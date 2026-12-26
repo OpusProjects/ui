@@ -36,6 +36,10 @@ interface Paths {
   "/api/v1/jobs/{id}": One<"get", JobDetail>;
   "/api/v1/projects/{id}": One<"get", Project>;
   "/api/v1/credentials/{id}": One<"get", Credential>;
+  // The demo's own: a session that ends in a minute, to see the warning.
+  "/api/v1/session/shorten": {
+    post: { responses: { 204: { headers: object; content?: never } } };
+  };
   "/api/v1/jobs/{id}/run": One<"post", { success: boolean }>;
   "/api/v1/projects/{id}/pull": One<"post", { success: boolean }>;
 }
@@ -105,3 +109,4 @@ export const pullProject = async (id: string) =>
   unwrap(
     await api.POST("/api/v1/projects/{id}/pull", { params: { path: { id } } }),
   );
+export const shortenSession = () => api.POST("/api/v1/session/shorten");

@@ -65,6 +65,7 @@ export {
   useFormat,
   type Format,
 } from "./components/CodeView";
+export { CopyField } from "./components/CopyField";
 export {
   Clip,
   detailStyles,

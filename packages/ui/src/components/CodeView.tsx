@@ -1,5 +1,6 @@
 import { type ReactNode, useEffect, useState } from "react";
 import { Check, Copy } from "lucide-react";
+import { copyText } from "../lib/clipboard";
 import { Button } from "./Page";
 import styles from "./CodeView.module.css";
 
@@ -334,34 +335,6 @@ export function FormatSwitch({
 
 // Copies what the view shows, in the format it shows; says "Copied" for a
 // moment in place of its label.
-// The clipboard API exists only on secure pages (https, or localhost): on
-// a plain-http address it is missing, and it can also refuse. The older way,
-// a hidden text box selected and copied, still works there.
-async function copyText(text: string): Promise<boolean> {
-  try {
-    if (navigator.clipboard) {
-      await navigator.clipboard.writeText(text);
-      return true;
-    }
-  } catch {
-    // Refused: try the older way below.
-  }
-  const box = document.createElement("textarea");
-  box.value = text;
-  box.setAttribute("readonly", "");
-  box.style.position = "fixed";
-  box.style.opacity = "0";
-  document.body.append(box);
-  box.select();
-  try {
-    return document.execCommand("copy");
-  } catch {
-    return false;
-  } finally {
-    box.remove();
-  }
-}
-
 export function CopyButton({ text }: { text: string | undefined }) {
   // Says how the last copy went, for a moment, in place of its label.
   const [outcome, setOutcome] = useState<"copied" | "failed" | null>(null);

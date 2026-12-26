@@ -32,17 +32,21 @@ packages/
 │   └── src/
 │       ├── components/     AppShell, Page, Charts, Tree, Pagination, ListTable,
 │       │                   Modal, InfoHint, Skeleton, ThemeSwitch, CodeView,
-│       │                   DiffView, Detail, QuickSearch, SiteSearch, RunButton
+│       │                   CopyField, DiffView, Detail, QuickSearch, SiteSearch,
+│       │                   RunButton
 │       ├── lib/            count.ts and format.ts (counts, ages, sizes,
-│       │                   schedules), theme.ts (light / dark / system choice)
+│       │                   schedules), theme.ts (light / dark / system choice),
+│       │                   clipboard.ts (copying a text)
 │       └── theme.css       design tokens (--uu-*)
 └── console/          @opusprojects/console
     └── src/
         ├── components/     App (startApp), Overview, ListPage, ListToolbar,
         │                   OrderMenu, Health, Projects, Credentials, Metrics,
-        │                   RunHistory, RunAllButton, SignIn
+        │                   RunHistory, RunAllButton, SignIn, SignOutForm,
+        │                   SessionDialog
         └── lib/
             ├── http.ts         openapi-fetch session middleware and unwrap()
+            ├── sessionEnd.ts   when the session ends, and the seconds left
             ├── health.ts       sync_health → fresh / stale / failing / pending
             ├── prometheus.ts   exposition parser, rates, histogram quantiles
             ├── metrics.ts      in-browser /metrics sampler (10 s, last 30 min)

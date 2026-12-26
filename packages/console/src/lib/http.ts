@@ -1,4 +1,5 @@
 import createClient, { type Middleware } from "openapi-fetch";
+import { noteSession } from "./sessionEnd";
 
 // The session rules every service API shares, as one openapi-fetch
 // middleware and one result helper: a client made with openapi-fetch for any
@@ -18,7 +19,7 @@ interface AuthInfo {
 }
 
 function csrf() {
-  csrfToken ??= fetch("/api/v1/auth", { credentials: "same-origin" })
+  csrfToken ??= askAuth()
     .then((r) => (r.ok ? r.json() : undefined))
     .then((auth: AuthInfo | undefined) => auth?.me?.csrf_token ?? undefined)
     .catch(() => undefined)
@@ -29,18 +30,36 @@ function csrf() {
   return csrfToken;
 }
 
+// Who is signed in, asked directly: the answer also says how long the
+// session has left, as every other does.
+export async function askAuth(signal?: AbortSignal): Promise<Response> {
+  const sentAt = Date.now();
+  const response = await fetch("/api/v1/auth", {
+    credentials: "same-origin",
+    signal,
+  });
+  noteSession(response, sentAt);
+  return response;
+}
+
 const isWrite = (method: string) => method !== "GET" && method !== "HEAD";
 
 // A copy of each write as it was before sending, for the one retry below:
 // sending consumes a request's body, so the original cannot be sent twice.
 const unsent = new WeakMap<Request, Request>();
 
+// When each request was sent, to tell an answer that is out of date about
+// the end of the session from a newer one (noteSession).
+const sent = new WeakMap<Request, number>();
+
 export const session: Middleware = {
   async onRequest({ request }) {
-    if (!isWrite(request.method)) return;
-    const token = await csrf();
-    if (token) request.headers.set("X-CSRF-Token", token);
-    unsent.set(request, request.clone());
+    if (isWrite(request.method)) {
+      const token = await csrf();
+      if (token) request.headers.set("X-CSRF-Token", token);
+      unsent.set(request, request.clone());
+    }
+    sent.set(request, Date.now());
     return request;
   },
   // The session changed under this page (signed out and in again in another
@@ -48,6 +67,7 @@ export const session: Middleware = {
   // refused for CSRF. Forget the token, ask for the current one, and send the
   // write once more; any other refusal is the caller's to show.
   async onResponse({ request, response }) {
+    noteSession(response, sent.get(request));
     if (response.status !== 403 || !isWrite(request.method)) return;
     const copy = unsent.get(request);
     if (!copy) return;
@@ -57,7 +77,10 @@ export const session: Middleware = {
     const token = await csrf();
     if (!token) return;
     copy.headers.set("X-CSRF-Token", token);
-    return fetch(copy);
+    const sentAt = Date.now();
+    const again = await fetch(copy);
+    noteSession(again, sentAt);
+    return again;
   },
 };
 
@@ -73,6 +96,13 @@ export class ApiError extends Error {
   }
 }
 
+// To the API's own sign-in page, which sends the browser back to this page
+// afterwards.
+export function goToSignIn() {
+  const next = window.location.pathname + window.location.search;
+  window.location.assign(`/api/v1/login?next=${encodeURIComponent(next)}`);
+}
+
 // Every failure of the service carries {"error": "..."}; surface that sentence
 // rather than a bare status code.
 export function unwrap<T>(result: {
@@ -81,12 +111,8 @@ export function unwrap<T>(result: {
   response: Response;
 }): T {
   if (result.data !== undefined) return result.data;
-  // No session (or it expired): the API's own sign-in page, which sends the
-  // browser back here afterwards.
-  if (result.response.status === 401) {
-    const next = window.location.pathname + window.location.search;
-    window.location.assign(`/api/v1/login?next=${encodeURIComponent(next)}`);
-  }
+  // No session, or it expired.
+  if (result.response.status === 401) goToSignIn();
   const message =
     typeof result.error === "object" && result.error && "error" in result.error
       ? String((result.error as { error: unknown }).error)

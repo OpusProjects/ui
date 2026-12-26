@@ -67,6 +67,13 @@ const NAME_SHARE = 36;
 // table cannot give every column room to breathe, and falls back to even
 // shares (`widths`).
 const MIN_GAP = 24;
+// How far the lines and the lit row go past the text, at each end of the
+// table: the padding of the first and the last cells (ListTable.module.css).
+const EDGE = 10;
+
+// What a page has under the last row of its table: the pager, the panel's
+// edge and the page's own margin.
+const BELOW = 92;
 
 // The least a column that cuts its text short is cut to: below it there is
 // too little left to read, and the table falls back to even shares instead.
@@ -103,24 +110,27 @@ function fitted(
 ) {
   const gaps = content.length - 1;
   if (gaps === 0 || total === 0) return null;
+  // What the cells have for their text, without the table's own edges.
+  const inner = total - 2 * EDGE;
   let capped = content.map((width, i) =>
-    i === nameAt ? Math.min(width, (total * NAME_SHARE) / 100) : width,
+    i === nameAt ? Math.min(width, (inner * NAME_SHARE) / 100) : width,
   );
   const clipped = capped.filter((_, i) => clip[i]);
   const room =
-    total -
+    inner -
     gaps * MIN_GAP -
     capped.filter((_, i) => !clip[i]).reduce((a, b) => a + b, 0);
   if (room < clipped.length * MIN_CLIP) return null;
   const most = level(clipped, room);
   capped = capped.map((width, i) => (clip[i] ? Math.min(width, most) : width));
-  const gap = (total - capped.reduce((a, b) => a + b, 0)) / gaps;
+  const gap = (inner - capped.reduce((a, b) => a + b, 0)) / gaps;
   // Rounding only: the cut above leaves exactly MIN_GAP.
   if (gap < MIN_GAP - 0.01) return null;
-  return capped.map(
-    (width, i) =>
-      `${Number((((i === gaps ? width : width + gap) / total) * 100).toFixed(4))}%`,
-  );
+  return capped.map((width, i) => {
+    const edge = i === 0 || i === gaps ? EDGE : 0;
+    const whole = edge + width + (i === gaps ? 0 : gap);
+    return `${Number(((whole / total) * 100).toFixed(4))}%`;
+  });
 }
 
 // Width of each column, in percent, before the cells are measured, and when
@@ -223,12 +233,15 @@ export function ListTable<T>({
   sorted?: ListSort | null;
 }) {
   const [by, setBy] = useState(sorted);
+  // How many rows fit in the window, from where this table starts on its page:
+  // measured once, when its first rows are there, before they are painted.
+  const [fitting, setFitting] = useState<number>();
   // Every table pages, inside its panel, once it has more rows than the
   // smallest page; below that the pager does not show at all.
   const { shown, pager } = usePagination(
     ordered(rows, columns, by),
     `table:${noun}`,
-    { url: name },
+    { url: name, fitting },
   );
   // A to Z first, the other way around on the next click, and always from
   // the first page: the rows on this one are others now.
@@ -241,6 +254,18 @@ export function ListTable<T>({
   // cells hold) and whenever the panel resizes; the widths only change when
   // the measurement does, so measuring again settles at once.
   const table = useRef<HTMLTableElement>(null);
+  const none = rows.length === 0;
+  useLayoutEffect(() => {
+    const body = table.current?.tBodies[0];
+    const row = body?.rows[0];
+    if (!body || !row) return;
+    const top = body.getBoundingClientRect().top + window.scrollY;
+    setFitting(
+      Math.floor(
+        (window.innerHeight - top - BELOW) / row.getBoundingClientRect().height,
+      ),
+    );
+  }, [none]);
   const [measured, setMeasured] = useState<string[] | null>(null);
   useLayoutEffect(() => {
     const el = table.current;
@@ -287,7 +312,7 @@ export function ListTable<T>({
     };
   });
 
-  if (rows.length === 0) return <p className={styles.empty}>{empty}</p>;
+  if (none) return <p className={styles.empty}>{empty}</p>;
   const width = measured ?? widths(columns);
   // Every cell's content in one measurable box: its natural width is what
   // the column is sized to (scrollWidth, so a clipped one still counts whole).

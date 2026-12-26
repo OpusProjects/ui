@@ -76,32 +76,55 @@ export function Pagination({
 
 const STORAGE_PREFIX = "unified-ui:page-size:";
 
+// How many more rows than ten must fit before a list opens with twenty.
+const FREE_ROWS = 3;
+
+// The size a list opens with where `fitting` rows fit in the window: the
+// largest that fits. Except between ten and twenty, where ten would leave a
+// good part of the screen empty: twenty, and a little scrolling. Not so
+// further up, where the next size is a page or two of scrolling.
+export function sizeFor(fitting: number): number {
+  const [small, medium] = PAGE_SIZES;
+  if (fitting >= small + FREE_ROWS && fitting < medium) return medium;
+  return [...PAGE_SIZES].reverse().find((s) => s <= fitting) ?? small;
+}
+
 // Rows per page for one list. The viewer's own choice when they made one
-// (kept per list, in this browser); otherwise the largest standard size
-// whose rows fit in the window below roughly where the list starts, so a
-// laptop gets 10 and a tall monitor 20 without anyone choosing.
-export function usePageSize(list: string, rowHeight: number, reserved = 420) {
+// (kept per list, in this browser); otherwise what suits the window, so a
+// laptop gets 10 and a larger screen 20 without anyone choosing. `fitting`
+// is how many rows were measured to fit; without it, an estimate from the
+// height of a row and what the page has around the list.
+export function usePageSize(
+  list: string,
+  rowHeight: number,
+  reserved = 420,
+  fitting?: number,
+) {
   const key = STORAGE_PREFIX + list;
-  const initial = (): number => {
+  const chosen = (): number | null => {
     try {
       const stored = Number(window.localStorage.getItem(key));
       if ((PAGE_SIZES as readonly number[]).includes(stored)) return stored;
     } catch {
-      // Storage unavailable: fall through to the fitted size.
+      // Storage unavailable: the size that suits the window.
     }
-    const fitting = Math.floor((window.innerHeight - reserved) / rowHeight);
-    return [...PAGE_SIZES].reverse().find((s) => s <= fitting) ?? PAGE_SIZES[0];
+    return null;
   };
+  // The window as the page opened: a resize does not change the rows under
+  // the reader.
+  const [height] = useState(() => window.innerHeight);
   // Held with the list it belongs to: one component can page different
   // lists in turn (Hosts | Groups), and each keeps its own size. A new
   // list is read afresh during the render, as React allows for state that
   // follows a prop, so no render shows the old list's size.
-  const [held, setHeld] = useState(() => ({ key, size: initial() }));
-  let size = held.size;
+  const [held, setHeld] = useState(() => ({ key, size: chosen() }));
+  let own = held.size;
   if (held.key !== key) {
-    size = initial();
-    setHeld({ key, size });
+    own = chosen();
+    setHeld({ key, size: own });
   }
+  const size =
+    own ?? sizeFor(fitting ?? Math.floor((height - reserved) / rowHeight));
 
   const choose = (next: number) => {
     setHeld({ key, size: next });
@@ -135,9 +158,21 @@ export function usePagination<T>(
     url,
     rowHeight = 48,
     reserved,
-  }: { url?: string; rowHeight?: number; reserved?: number } = {},
+    fitting,
+  }: {
+    url?: string;
+    rowHeight?: number;
+    reserved?: number;
+    // How many rows fit in the window, when the list measured it.
+    fitting?: number;
+  } = {},
 ) {
-  const [storedSize, setStoredSize] = usePageSize(list, rowHeight, reserved);
+  const [storedSize, setStoredSize] = usePageSize(
+    list,
+    rowHeight,
+    reserved,
+    fitting,
+  );
   const [params, setParams] = useSearchParams();
   const [localPage, setLocalPage] = useState(0);
   const pageKey = `${url}-page`;

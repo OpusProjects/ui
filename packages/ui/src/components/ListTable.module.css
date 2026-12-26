@@ -105,12 +105,19 @@
   display: block;
   min-width: 0;
   color: var(--uu-accent-strong);
-  font-weight: 500;
-  text-decoration: none;
+  font-weight: 400;
+}
+
+/* A name that leads somewhere reads as the other links of its row do:
+   underlined at rest, a thicker line when pointed at. One that does not has
+   no underline to promise it. */
+a.name {
+  text-decoration: underline;
+  text-underline-offset: 2px;
 }
 
 a.name:hover {
-  text-decoration: underline;
+  text-decoration-thickness: 2px;
 }
 
 .label {
@@ -161,12 +168,19 @@ a.name:hover {
   box-shadow: var(--uu-focus);
 }
 
-/* The last column: no padding past the right edge. A state column is also
+/* The lines and the lit row take the whole width of the panel's content, and
+   the text starts and ends 10px inside them (EDGE in ListTable.tsx), so that
+   it never touches the edge of the lit row. A state column is also
    as narrow as its widest pill (never wrapped), heading and pills from its
    left like every other column. */
+.table th:first-child,
+.table td:first-child {
+  padding-left: 10px;
+}
+
 .table th:last-child,
 .table td:last-child {
-  padding-right: 0;
+  padding-right: 10px;
 }
 
 .table [data-role="state"] {
@@ -199,43 +213,23 @@ a.name:hover {
   min-width: 100%;
 }
 
-/* The row under the pointer, to follow it across a wide table. The rows
-   start and end at the panel's own margins, so the band is drawn a little
-   past the text on both sides; the last row, which has no padding under
-   it, gets there what the others have. Not on a touch screen, where a row
-   would stay lit after a tap. */
+/* The row under the pointer, to follow it across a wide table: a band as
+   long as the lines between the rows. The last row, which has no padding
+   under it, gets there what the others have. Not on a touch screen, where a
+   row would stay lit after a tap. */
 @media (hover: hover) {
   .wrap:has(> .table[data-fitted]) {
-    /* Measured, it fits: nothing to scroll, and nothing to cut the band. */
+    /* Measured, it fits: nothing to scroll, and nothing to cut the band
+       under the last row. */
     overflow: visible;
   }
 
-  .table tbody tr {
-    --band: color-mix(in srgb, var(--uu-ink) 6%, var(--uu-surface));
-    --under: 0px;
-  }
-
-  .table tbody tr:last-child {
-    --under: 9px;
-  }
-
   .table tbody tr:hover > * {
-    background: var(--band);
-    box-shadow: 0 var(--under) var(--band);
+    background: color-mix(in srgb, var(--uu-ink) 6%, var(--uu-surface));
   }
 
-  .table tbody tr:hover > :first-child {
-    box-shadow:
-      0 var(--under) var(--band),
-      -10px 0 var(--band),
-      -10px var(--under) var(--band);
-  }
-
-  .table tbody tr:hover > :last-child {
-    box-shadow:
-      0 var(--under) var(--band),
-      10px 0 var(--band),
-      10px var(--under) var(--band);
+  .table tbody tr:last-child:hover > * {
+    box-shadow: 0 9px color-mix(in srgb, var(--uu-ink) 6%, var(--uu-surface));
   }
 }
 
@@ -246,6 +240,7 @@ a.name:hover {
   /* The same space above the line as the pager keeps below it (the last
      row has no bottom padding of its own). */
   margin-top: 10px;
+  padding-inline: 10px;
   border-top: 1px solid var(--uu-line-strong);
 }
 

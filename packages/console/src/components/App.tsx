@@ -1,4 +1,4 @@
-import { StrictMode, type ReactNode } from "react";
+import { StrictMode, useEffect, useState, type ReactNode } from "react";
 import { createRoot } from "react-dom/client";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import {
@@ -17,6 +17,8 @@ import {
   ThemeSwitch,
 } from "@opusprojects/ui";
 import { useMetricsSampler } from "../lib/metrics";
+import { SessionDialog } from "./SessionDialog";
+import { SignOutForm } from "./SignOutForm";
 
 // One entry of the menu, and the page at its path.
 export interface AppSection {
@@ -41,12 +43,38 @@ export interface AppDefinition {
   // The rail's search box: the app's own quick search.
   search: ReactNode;
   // The app's own queries, called as hooks: the running version, and who
-  // is signed in (absent until known).
+  // is signed in (both absent until known; the menu keeps their places).
   useVersion: () => string | undefined;
   useMe: () => { role: string; method: string } | null | undefined;
   // Anything the app starts once it is up (a slow page's data, fetched in
   // the background), called as a hook.
   useStart?: () => void;
+}
+
+// Remembered in this browser, so a reload shows the version in its first
+// frame instead of blinking it in once the server answers.
+const VERSION_KEY = "app:version";
+
+// The version to show: the one the server says, until then the one it said
+// last time, and null when there is neither (the very first visit, or a
+// browser whose storage refuses, as in a private window).
+function useLastVersion(version: string | undefined): string | null {
+  const [remembered] = useState(() => {
+    try {
+      return window.localStorage.getItem(VERSION_KEY);
+    } catch {
+      return null;
+    }
+  });
+  useEffect(() => {
+    if (version === undefined) return;
+    try {
+      window.localStorage.setItem(VERSION_KEY, version);
+    } catch {
+      // Not remembered; it still shows for this visit.
+    }
+  }, [version]);
+  return version ?? remembered;
 }
 
 function App({
@@ -60,19 +88,21 @@ function App({
   useStart,
 }: AppDefinition) {
   const location = useLocation();
-  const version = useVersion();
+  const version = useLastVersion(useVersion());
   const me = useMe();
   useMetricsSampler();
   useStart?.();
   // Until we know who this is, show the full menu: an admin is the common
   // case, and a menu that grows after a second is worse than one that
-  // shrinks for the rare restricted key.
+  // shrinks for the rare restricted key. Sign out is there from the start
+  // for the same reason: only a service open to everyone takes it away.
   const admin = !me || me.role === "admin";
 
   return (
     <AppShell
       product={product}
       logo={logo}
+      // Never undefined: null keeps its line until the version is known.
       version={version}
       search={search}
       // The sections, then the two ways out (the API's docs, signing out)
@@ -102,19 +132,15 @@ function App({
             icon={<BookOpen />}
             label="API docs"
           />
-          {me && me.method !== "open" && (
-            // A plain form post: the service ends the session server side
-            // and sends the browser to its sign-in page, which returns here
-            // (next) rather than to the API's own pages.
-            <form method="post" action="/api/v1/logout">
-              <input type="hidden" name="next" value="/" />
+          {me?.method !== "open" && (
+            <SignOutForm>
               <RailItem
                 as="button"
                 type="submit"
                 icon={<LogOut />}
                 label="Sign out"
               />
-            </form>
+            </SignOutForm>
           )}
         </>
       }
@@ -131,6 +157,8 @@ function App({
         {routes}
         <Route path="*" element={<Navigate to="/" replace />} />
       </Routes>
+      {/* Over whatever page is open; nothing until a session is ending. */}
+      <SessionDialog />
     </AppShell>
   );
 }

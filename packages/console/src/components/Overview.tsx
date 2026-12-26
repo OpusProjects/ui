@@ -1,5 +1,5 @@
 import type { ReactNode } from "react";
-import { ExternalLink } from "lucide-react";
+import { ChevronRight, ExternalLink } from "lucide-react";
 import {
   compact,
   LineChart,
@@ -169,6 +169,8 @@ export function NeedsAttention({
   link,
   failed,
   loading,
+  more,
+  total = issues.length,
 }: {
   hint: string;
   issues: Issue[];
@@ -177,10 +179,22 @@ export function NeedsAttention({
   // problems would then read as "all is well", so say it was not checked.
   failed?: string;
   loading?: boolean;
+  // An app that lists only its first issues says so with it: a last line
+  // under the list ("See all 29 problems") that links to the page with the
+  // rest. Left out when every issue is listed.
+  more?: { to: string; text: string };
+  // How many there are in all, for the number after the title: an app that
+  // lists only its first issues counts the rest too. Defaults to the issues
+  // given. The number is left out while it is unknown, and at zero.
+  total?: number;
 }) {
   const sorted = [...issues].sort((a, b) => a.severity - b.severity);
   return (
-    <Panel title="Needs attention" hint={hint}>
+    <Panel
+      title="Needs attention"
+      count={failed || loading || total === 0 ? undefined : total}
+      hint={hint}
+    >
       {failed ? (
         <p className={styles.allClear}>Not checked: {failed}</p>
       ) : loading ? (
@@ -190,20 +204,34 @@ export function NeedsAttention({
           Nothing needs attention: everything is healthy.
         </p>
       ) : (
-        <ul className={styles.issues}>
-          {sorted.map((issue) => (
-            <li key={issue.key} data-severity={issue.severity}>
+        <>
+          <ul className={styles.issues}>
+            {sorted.map((issue) => (
+              <li key={issue.key} data-severity={issue.severity}>
+                {link(
+                  issue.to,
+                  <>
+                    {issue.text}
+                    <ExternalLink aria-hidden />
+                  </>,
+                  "",
+                )}
+              </li>
+            ))}
+          </ul>
+          {more && (
+            <p className={styles.more}>
               {link(
-                issue.to,
+                more.to,
                 <>
-                  {issue.text}
-                  <ExternalLink aria-hidden />
+                  {more.text}
+                  <ChevronRight aria-hidden />
                 </>,
                 "",
               )}
-            </li>
-          ))}
-        </ul>
+            </p>
+          )}
+        </>
       )}
     </Panel>
   );

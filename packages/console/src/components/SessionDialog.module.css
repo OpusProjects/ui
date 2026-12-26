@@ -1,0 +1,62 @@
+/* The warning before a session ends: a number to see from across the room, in
+   the middle of its own sentence, and a bar that empties under it. */
+.body {
+  padding: 22px 16px 20px;
+  color: var(--uu-ink);
+  font-size: 15px;
+  text-align: center;
+}
+
+.sentence {
+  margin: 0;
+}
+
+/* On a line of its own, in figures all as wide, so nothing around it moves
+   while it counts. */
+.number {
+  display: block;
+  margin: 6px 0;
+  color: var(--uu-accent-strong);
+  font-size: 64px;
+  font-weight: 600;
+  line-height: 1.1;
+  letter-spacing: -0.02em;
+  font-variant-numeric: tabular-nums;
+}
+
+.bar {
+  height: 4px;
+  margin-top: 18px;
+  overflow: hidden;
+  border-radius: 2px;
+  background: var(--uu-line);
+}
+
+.bar span {
+  display: block;
+  height: 100%;
+  border-radius: inherit;
+  background: var(--uu-accent);
+  transform-origin: left;
+}
+
+/* From one second to the next without a step. Who asked for less motion gets
+   the steps. */
+@media (prefers-reduced-motion: no-preference) {
+  .bar span {
+    transition: transform 1s linear;
+  }
+}
+
+.message {
+  margin: 0;
+  color: var(--uu-ink-soft);
+  font-size: 14px;
+  /* Two lines of a like length on a phone, not one and a word. */
+  text-wrap: balance;
+}
+
+/* Its space only when it says something. */
+.message:not(:empty) {
+  margin-top: 16px;
+}

@@ -30,6 +30,9 @@ const link = (to: string, content: ReactNode, className: string) => (
   </Link>
 );
 
+// How many jobs are named before the rest is left to their own page.
+const JOBS_NAMED = 5;
+
 export function OverviewPage() {
   const jobs = useJobs();
   const projects = useProjects();
@@ -37,11 +40,11 @@ export function OverviewPage() {
   const settings = useSettings();
   const requests = useRequestsPerMinute("demo");
 
-  const issues: Issue[] = [];
+  const jobIssues: Issue[] = [];
   for (const job of jobs.data ?? []) {
     const state = jobState(job);
     if (state === "failing" || state === "stale")
-      issues.push({
+      jobIssues.push({
         key: `job-${job.id}`,
         severity: state === "failing" ? 0 : 1,
         text: (
@@ -52,6 +55,12 @@ export function OverviewPage() {
         to: `/jobs/${job.id}`,
       });
   }
+  // The worst jobs first, so what is left out is never worse than what is
+  // named. The Jobs page lists them all, in the same order.
+  const issues = jobIssues
+    .sort((a, b) => a.severity - b.severity)
+    .slice(0, JOBS_NAMED);
+  const jobsLeftOut = jobIssues.length - issues.length;
   for (const project of projects.data ?? [])
     if (projectState(project) === "failing")
       issues.push({
@@ -119,6 +128,15 @@ export function OverviewPage() {
           link={link}
           failed={jobs.error?.message}
           loading={jobs.isPending || projects.isPending}
+          total={issues.length + jobsLeftOut}
+          more={
+            jobIssues.length > JOBS_NAMED
+              ? {
+                  to: "/jobs",
+                  text: `See all ${jobIssues.length} jobs that need attention`,
+                }
+              : undefined
+          }
         />
         <InstancePanel>
           <Fact label="Requests">{perMinuteText(requests)}</Fact>
