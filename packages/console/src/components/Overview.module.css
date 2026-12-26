@@ -177,11 +177,11 @@
   text-decoration: underline;
 }
 
-/* The way to the issues the list leaves out: a last line under it, its text
-   starting where the issues' text does. */
+/* The way to the issues the list leaves out: a last line under it. It is
+   not one of them, so it starts at the edge, as the title does. */
 .more {
   margin: 10px 0 0;
-  padding: 11px 0 0 18px;
+  padding: 11px 0 0;
   border-top: 1px solid var(--uu-line);
   font-size: 14px;
   font-weight: 500;

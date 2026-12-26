@@ -84,6 +84,9 @@ test("a short list of what needs attention links to the rest", async ({
   await expect(issues).toHaveCount(6);
   await expect(issues.first()).toHaveText("Job backup-report is failing");
   await expect(more).toHaveText("See all 7 jobs that need attention");
+  // It starts where the title does, not where the issues' text does.
+  const left = async (l: typeof more) => (await l.boundingBox())!.x;
+  expect(await left(more)).toBeCloseTo(await left(title), 0);
   // The number after the title counts those left out too.
   await expect(title).toContainText("Needs attention8");
   await more.click();
