@@ -71,6 +71,9 @@
 }
 
 .version {
+  /* The width of "v0.1.0", kept while the version is not known yet: on a
+     phone it stands beside the name, and the search button after it. */
+  min-width: 6ch;
   font-family: var(--uu-font-mono);
   font-size: 14px;
   opacity: 0.75;

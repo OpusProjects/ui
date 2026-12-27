@@ -1,0 +1,66 @@
+/* The grey ground and the type of the code elsewhere. */
+.field {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 7px 7px 7px 14px;
+  border: 1px solid var(--uu-line);
+  border-radius: var(--uu-radius-small);
+  background: var(--uu-surface-sunken);
+}
+
+.field code {
+  flex: 1;
+  min-width: 0;
+  color: var(--uu-ink);
+  font-family: var(--uu-font-mono);
+  font-size: 12.5px;
+  line-height: 1.6;
+  overflow-wrap: anywhere;
+}
+
+/* No box of its own until it is pointed at: it belongs to the field. */
+.field button {
+  display: inline-flex;
+  flex: none;
+  padding: 7px;
+  border: 0;
+  border-radius: 4px;
+  background: transparent;
+  color: var(--uu-ink-soft);
+  cursor: pointer;
+}
+
+.field button:hover {
+  background: color-mix(in srgb, var(--uu-ink) 9%, transparent);
+  color: var(--uu-ink);
+}
+
+.field button:focus-visible {
+  outline: none;
+  box-shadow: var(--uu-focus);
+}
+
+.field button[data-outcome="copied"] {
+  color: var(--uu-fresh);
+}
+
+.field button[data-outcome="failed"] {
+  color: var(--uu-failing);
+}
+
+.field svg {
+  width: 16px;
+  height: 16px;
+}
+
+/* Read out, not shown: the icon says it to who can see it. */
+.said {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}

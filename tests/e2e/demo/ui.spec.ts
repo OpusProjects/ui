@@ -54,6 +54,26 @@ test("a dialog takes the focus and Escape gives it back", async ({ page }) => {
   await expect(opener).toBeFocused();
 });
 
+test("the page behind a dialog gets darker, in both themes", async ({
+  page,
+}) => {
+  const veil = async (colour: string) => {
+    await page.getByRole("button", { name: "Open a dialog" }).click();
+    const dialog = page.getByRole("dialog", { name: "A dialog" });
+    await expect(dialog.locator("..")).toHaveCSS("background-color", colour);
+    await page.keyboard.press("Escape");
+    await expect(dialog).toHaveCount(0);
+  };
+  await page.emulateMedia({ colorScheme: "light" });
+  await veil("rgba(27, 37, 51, 0.35)");
+  // Dark because the system is, then because it was chosen here.
+  await page.emulateMedia({ colorScheme: "dark" });
+  await veil("rgba(0, 0, 0, 0.55)");
+  await page.emulateMedia({ colorScheme: "light" });
+  await page.getByRole("button", { name: "Dark" }).click();
+  await veil("rgba(0, 0, 0, 0.55)");
+});
+
 test("a question is answered by its action, not by Enter", async ({ page }) => {
   const asking = panel(page, "Asking first");
   const answer = page.getByTestId("answer");
@@ -92,6 +112,53 @@ test("a list of chips folds what does not fit", async ({ page }) => {
   await expect(words.getByText("backup")).toBeVisible();
   await words.getByRole("button", { name: "+1 more" }).click();
   await expect(words.getByText("two.example.net")).toBeVisible();
+});
+
+test("the button of a folded list stands on the line of its value", async ({
+  page,
+}) => {
+  await page.evaluate(() => document.fonts.ready);
+  const words = panel(page, "Words");
+  // Where the text of an element stands: an empty box with no height, put
+  // after the text, sits on its baseline.
+  const baseline = (of: Locator) =>
+    of.evaluate((element) => {
+      const probe = document.createElement("span");
+      probe.style.display = "inline-block";
+      element.append(probe);
+      const { bottom } = probe.getBoundingClientRect();
+      probe.remove();
+      return bottom;
+    });
+  // A value in the page's own type, which is larger than the button's.
+  const value = await baseline(words.getByText("Reception"));
+  const more = await baseline(words.getByRole("button", { name: "+3 more" }));
+  expect(Math.abs(more - value)).toBeLessThan(0.5);
+});
+
+test("a field copies its value and says so", async ({ page, context }) => {
+  await context.grantPermissions(["clipboard-read", "clipboard-write"]);
+  const address = panel(page, "Address");
+  await address.getByRole("button", { name: "Copy the address" }).click();
+  await expect(address.getByRole("status")).toHaveText("Copied");
+  const copied = await page.evaluate(() => navigator.clipboard.readText());
+  expect(copied).toBe("https://warehouse.example.net/api/events");
+  // Only for a moment: the button is then ready for the next copy.
+  await expect(
+    address.getByRole("button", { name: "Copy the address" }),
+  ).toBeVisible();
+  await expect(address.getByRole("status")).toBeEmpty();
+});
+
+test("the copy button names an abbreviation as it is written", async ({
+  page,
+}) => {
+  await expect(panel(page, "URL").getByRole("button")).toHaveAccessibleName(
+    "Copy the URL",
+  );
+  await expect(panel(page, "Address").getByRole("button")).toHaveAccessibleName(
+    "Copy the address",
+  );
 });
 
 test("a switch shows one view or the other", async ({ page }) => {
@@ -242,7 +309,25 @@ test("the row under the pointer lights up, and only that one", async ({
   // One colour, all the way across.
   expect(await colours(rows.nth(0))).toHaveLength(1);
   expect(await colours(rows.nth(1))).toEqual([plain]);
-  // It is drawn a little past the table, and the page is no wider for it.
+  // As long as the lines between the rows, and past the text at both ends.
+  const { row, line, first } = await rows.nth(0).evaluate((tr) => {
+    const x = (el: Element) => {
+      const { left, right } = el.getBoundingClientRect();
+      return [Math.round(left), Math.round(right)];
+    };
+    const cell = tr.firstElementChild!;
+    return {
+      row: x(tr),
+      line: x(tr.closest("table")!),
+      first: Math.round(
+        cell.firstElementChild!.getBoundingClientRect().left -
+          cell.getBoundingClientRect().left,
+      ),
+    };
+  });
+  expect(row).toEqual(line);
+  expect(first).toBe(10);
+  // The page is no wider for it.
   const overflow = await page.evaluate(
     () =>
       document.documentElement.scrollWidth -
@@ -253,4 +338,39 @@ test("the row under the pointer lights up, and only that one", async ({
   await rows.nth(1).hover();
   await expect.poll(() => colours(rows.nth(1))).not.toContain(plain);
   expect(await colours(rows.nth(0))).toEqual([plain]);
+});
+
+test("a table opens with the rows that suit the height of the window", async ({
+  page,
+}) => {
+  const volumes = panel(page, "Volumes");
+  const rows = volumes.locator("tbody tr");
+  await expect(rows.first()).toBeVisible();
+  const { top, height } = await rows.first().evaluate((row) => {
+    const box = row.getBoundingClientRect();
+    return { top: box.top + window.scrollY, height: box.height };
+  });
+  // Under the last row, the pager and the margins of the page: 92px.
+  const open = async (fitting: number) => {
+    await page.setViewportSize({
+      width: 1280,
+      height: Math.ceil(top + 92 + (fitting + 0.5) * height),
+    });
+    await page.reload();
+  };
+  // Two rows of free space are no reason for ten more.
+  await open(12);
+  await expect(rows).toHaveCount(10);
+  // Four are: twenty, and a little scrolling.
+  await open(14);
+  await expect(rows).toHaveCount(20);
+  // Further up only what fits: not fifty where thirty do.
+  await open(30);
+  await expect(rows).toHaveCount(20);
+  await open(52);
+  await expect(rows).toHaveCount(50);
+  // What the reader chooses is kept, whatever the window.
+  await volumes.getByRole("combobox").selectOption("10");
+  await page.reload();
+  await expect(rows).toHaveCount(10);
 });

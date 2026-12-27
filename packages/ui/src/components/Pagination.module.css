@@ -1,9 +1,13 @@
+/* It ends the panel it is in. The panel's own padding under it, twice the space
+   over it, made the bottom look empty: 8px less, and the line sits in the
+   middle, between the last row and the edge. */
 .pager {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
   gap: 8px;
+  margin-bottom: -8px;
   padding-top: 10px;
   color: var(--uu-ink-soft);
   font-size: 13px;

@@ -33,3 +33,6 @@ The demo is a workspace of its own in `demo/`, private and never released.
 
 The service answers the way a real one does: JSON under `/api/v1`, `{"error": "..."}` when it refuses, a CSRF token on
 every write, and Prometheus text at `/metrics`. Its data never changes, so a page always looks the same.
+
+Its sessions last twelve hours. To see the warning before one ends, press "End it in a minute" on the Components page:
+only that browser's session is cut short.

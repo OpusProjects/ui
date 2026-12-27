@@ -17,6 +17,10 @@
   --uu-line-strong: #b9c2cd;
   --uu-ink: #1b2533;
   --uu-ink-soft: #5a6678;
+  /* Over the page behind a dialog, to set it back: darker in both themes.
+     Not made from the ink, which is almost white in the dark theme and
+     would light the page up there. */
+  --uu-veil: rgb(27 37 51 / 35%);
 
   --uu-rail: #1f2e40;
   --uu-rail-ink: #c9d3df;
@@ -25,8 +29,8 @@
   /* The line of the selected item: the aqua of the dark theme in both, as
      the menu is dark in both. */
   --uu-rail-mark: #3fb6bf;
-  /* What is set into the menu, the search box and the theme switch: darker
-     than the menu here, and lighter than it in the dark theme. */
+  /* The track of the theme switch: darker than the menu here, so that the
+     chosen option stands out, and lighter than it in the dark theme. */
   --uu-rail-field: color-mix(in srgb, #000 24%, var(--uu-rail));
   /* The chosen option of the theme switch. */
   --uu-rail-chosen: #1d406c;
@@ -80,6 +84,7 @@
     --uu-line-strong: #3d4b5d;
     --uu-ink: #e4e9ef;
     --uu-ink-soft: #9aa6b5;
+    --uu-veil: rgb(0 0 0 / 55%);
     --uu-rail: #0f1620;
     --uu-rail-active: #1f2e40;
     --uu-rail-field: color-mix(in srgb, var(--uu-rail-ink) 7%, var(--uu-rail));
@@ -117,6 +122,7 @@
   --uu-line-strong: #3d4b5d;
   --uu-ink: #e4e9ef;
   --uu-ink-soft: #9aa6b5;
+  --uu-veil: rgb(0 0 0 / 55%);
   --uu-rail: #0f1620;
   --uu-rail-active: #1f2e40;
   --uu-rail-field: color-mix(in srgb, var(--uu-rail-ink) 7%, var(--uu-rail));

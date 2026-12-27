@@ -10,7 +10,8 @@
   padding: 7px 8px 7px 10px;
   border: 1px solid color-mix(in srgb, var(--uu-rail-ink) 22%, transparent);
   border-radius: var(--uu-radius-small);
-  background: var(--uu-rail-field);
+  /* A little lighter than the menu, in both themes. */
+  background: color-mix(in srgb, var(--uu-rail-ink) 7%, transparent);
   color: var(--uu-rail-ink);
   font: inherit;
   font-size: 14.5px;

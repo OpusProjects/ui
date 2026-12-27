@@ -7,7 +7,10 @@ interface AppShellProps {
   // The product's mark, over its name: the same image as the browser tab's
   // icon, so the two are recognisably one app.
   logo?: string;
-  version?: string;
+  // Under the name. Left out: the app shows no version, and has no line for
+  // it. Null: not known yet, so its line is kept, empty, and the menu below
+  // does not jump down when it arrives.
+  version?: string | null;
   nav: ReactNode;
   footer?: ReactNode;
   // Makes the product name a link to the app's home: given the name and
@@ -44,7 +47,11 @@ export function AppShell({
             ) : (
               <span className={styles.product}>{product}</span>
             )}
-            {version && <span className={styles.version}>v{version}</span>}
+            {version !== undefined && (
+              <span className={styles.version}>
+                {version === null ? <>&nbsp;</> : `v${version}`}
+              </span>
+            )}
           </div>
           {search && <div className={styles.search}>{search}</div>}
           <nav className={styles.nav} aria-label="Main">
