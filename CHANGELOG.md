@@ -7,6 +7,13 @@ adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 `@opusprojects/ui` and `@opusprojects/console` share the version of this repository, and each app
 pins the release it was tested with.
 
+## [0.12.1](https://github.com/OpusProjects/ui/compare/v0.12.0...v0.12.1) (2026-12-28)
+
+
+### Fixed
+
+* make what every app shares usable by keyboard, voice and screen reader ([#101](https://github.com/OpusProjects/ui/issues/101)) ([8439f21](https://github.com/OpusProjects/ui/commit/8439f211de845b36b27a021e9dc251474448054e))
+
 ## [0.12.0](https://github.com/OpusProjects/ui/compare/v0.11.0...v0.12.0) (2026-12-28)
 
 
