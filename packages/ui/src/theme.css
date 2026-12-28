@@ -62,7 +62,7 @@
   --uu-series-10: #7f8c00;
 
   /* Health states: the one place color carries meaning. */
-  --uu-fresh: #2f8745;
+  --uu-fresh: #2d8343;
   --uu-stale: #b7791f;
   --uu-failing: #c0392b;
   --uu-pending: #8a94a3;

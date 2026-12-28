@@ -69,6 +69,8 @@ export function InfoHint({
   return (
     <span
       className={children ? styles.term : styles.hint}
+      // Without a role, the name of the icon counts for nothing.
+      role={children ? undefined : "note"}
       tabIndex={0}
       aria-describedby={id}
       // The icon has no text of its own; a term already reads as its text.

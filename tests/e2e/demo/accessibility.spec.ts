@@ -13,7 +13,7 @@ const PAGES: [string, string][] = [
 
 // Every page can be used without seeing it, by keyboard and by voice, as far as
 // a program can tell: WCAG 2.2 AA and the good practices that axe knows. In both
-// themes, since each has its own colours.
+// themes, since each has its own colours, and also as narrow as a phone.
 const RULES = [
   "wcag2a",
   "wcag2aa",
@@ -23,10 +23,17 @@ const RULES = [
   "best-practice",
 ];
 
-for (const theme of ["light", "dark"] as const) {
+const SCREENS = [
+  { name: "light", theme: "light", width: 1280 },
+  { name: "dark", theme: "dark", width: 1280 },
+  { name: "on a phone", theme: "light", width: 390 },
+] as const;
+
+for (const { name, theme, width } of SCREENS) {
   for (const [path, heading] of PAGES) {
-    test(`${path} is accessible, ${theme}`, async ({ page }) => {
+    test(`${path} is accessible, ${name}`, async ({ page }) => {
       await page.emulateMedia({ colorScheme: theme, reducedMotion: "reduce" });
+      await page.setViewportSize({ width, height: 800 });
       await page.goto(path);
       await expect(page.locator("h1").first()).toContainText(heading);
       // Not while a part is still asking for what it shows
@@ -43,3 +50,20 @@ for (const theme of ["light", "dark"] as const) {
     });
   }
 }
+
+test("the dialog and the search are accessible, open", async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await page.goto("/components");
+  const wrong = async () =>
+    (await new AxeBuilder({ page }).withTags(RULES).analyze()).violations.map(
+      (v) => `${v.id}: ${v.nodes.map((n) => n.target).join(" | ")}`,
+    );
+  await page.getByRole("button", { name: "Open a dialog" }).click();
+  await expect(page.getByRole("dialog")).toBeVisible();
+  expect(await wrong()).toEqual([]);
+  await page.keyboard.press("Escape");
+  await expect(page.getByRole("dialog")).toHaveCount(0);
+  await page.getByRole("button", { name: "Type / to search" }).click();
+  await expect(page.getByRole("dialog")).toBeVisible();
+  expect(await wrong()).toEqual([]);
+});

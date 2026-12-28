@@ -226,7 +226,7 @@
 
 .noticeTitle {
   margin: 0 0 4px;
-  color: var(--uu-failing);
+  color: color-mix(in srgb, var(--uu-failing) 85%, var(--uu-ink));
   font-weight: 600;
 }
 
@@ -363,6 +363,7 @@
 
 /* A chip-sized button in the link colour: it opens or folds the list. */
 .chipToggle {
+  min-height: 24px;
   padding: 1px 8px;
   border: 1px dashed var(--uu-line-strong);
   border-radius: 4px;

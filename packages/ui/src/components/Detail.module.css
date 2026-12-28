@@ -76,7 +76,10 @@
 .more {
   flex: none;
   align-self: flex-start;
-  padding: 0;
+  /* 24px high to be pressed easily, without moving what is around it. */
+  position: relative;
+  padding: 3px 0;
+  margin: -3px 0;
   white-space: nowrap;
   border: 0;
   background: none;
