@@ -608,7 +608,11 @@ export function DataTable<T>({
     </span>
   );
   return (
-    <div className={styles.tableWrap}>
+    <div
+      className={styles.tableWrap}
+      // Too wide for its place it scrolls sideways, also with the keyboard.
+      {...(widths ? {} : { tabIndex: 0, role: "group", "aria-label": "Table" })}
+    >
       <table
         className={styles.table}
         ref={table}

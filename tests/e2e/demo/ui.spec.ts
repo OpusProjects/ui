@@ -374,3 +374,12 @@ test("a table opens with the rows that suit the height of the window", async ({
   await page.reload();
   await expect(rows).toHaveCount(10);
 });
+
+test("the search button of the menu is found by the text it shows", async ({
+  page,
+}) => {
+  await page.goto("/");
+  await expect(
+    page.getByRole("button", { name: "Type / to search" }),
+  ).toHaveText("Type / to search");
+});
