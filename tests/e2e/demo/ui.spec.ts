@@ -480,3 +480,39 @@ test("the search button of the menu is found by the text it shows", async ({
     page.getByRole("button", { name: "Type / to search" }),
   ).toHaveText("Type / to search");
 });
+
+test("in a dialog, Escape and a click outside close the open menu first", async ({
+  page,
+}) => {
+  await page.getByRole("button", { name: "Open a dialog" }).click();
+  const dialog = page.getByRole("dialog", { name: "A dialog" });
+  const menu = page.getByRole("dialog", { name: "Order and filter: Kind" });
+  const header = dialog.getByRole("button", { name: "Kind" });
+  await header.click();
+  await expect(menu).toBeVisible();
+  await page.keyboard.press("Escape");
+  await expect(menu).toBeHidden();
+  await expect(dialog).toBeVisible();
+  // Also with the focus on neither of its controls.
+  await header.click();
+  await menu.locator("hr").click();
+  await page.keyboard.press("Escape");
+  await expect(menu).toBeHidden();
+  await expect(dialog).toBeVisible();
+  await header.click();
+  await page.mouse.click(5, 5);
+  await expect(menu).toBeHidden();
+  await expect(dialog).toBeVisible();
+  // With no menu open, they close the dialog.
+  await page.keyboard.press("Escape");
+  await expect(dialog).toBeHidden();
+});
+
+test("the hint of a header never shows over its menu", async ({ page }) => {
+  const volumes = panel(page, "Volumes");
+  const button = volumes.getByRole("button", { name: "Volume", exact: true });
+  await expect(button).toHaveAttribute("title", "Volume");
+  await button.click();
+  const menu = page.getByRole("dialog", { name: "Order and filter: Volume" });
+  expect(await menu.evaluate((el) => el.closest("[title]"))).toBeNull();
+});

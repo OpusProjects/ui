@@ -41,6 +41,7 @@ const LEAST = 280;
 // the focus back on the header.
 export function ColumnMenu({
   label,
+  title,
   orders,
   down,
   onOrder,
@@ -49,6 +50,8 @@ export function ColumnMenu({
   onFilter,
 }: {
   label: string;
+  // The whole label, on hover, where the header may be cut short.
+  title?: string;
   // What the two orders are called: from the first, and from the last.
   orders: [string, string];
   // The order in use: from the last to the first. Null: another column's.
@@ -118,6 +121,7 @@ export function ColumnMenu({
         ref={button}
         type="button"
         className={styles.header}
+        title={title}
         popoverTarget={id}
         aria-haspopup="dialog"
       >
@@ -140,8 +144,6 @@ export function ColumnMenu({
         role="dialog"
         aria-label={`Order${choices === undefined ? "" : " and filter"}: ${label}`}
         className={styles.menu}
-        // Not the header's own title, which shows on all it holds.
-        title=""
         onBeforeToggle={(event) => {
           if (event.newState !== "open") return;
           // What it holds has to be there when the browser shows it.
@@ -149,7 +151,15 @@ export function ColumnMenu({
           place();
         }}
         onToggle={(event) => {
-          if (event.newState !== "open") return setOpen(false);
+          if (event.newState !== "open") {
+            // The browser gives the focus back after Escape, but not after a
+            // click on nothing: the keyboard would start the page again, and
+            // a dialog around the table would no longer hear its keys.
+            const at = document.activeElement;
+            if (!at || at === document.body || menu.current?.contains(at))
+              button.current?.focus({ preventScroll: true });
+            return setOpen(false);
+          }
           // The order in use takes the focus, as in a native menu.
           const first =
             menu.current?.querySelector<HTMLElement>("[aria-pressed=true]") ??
