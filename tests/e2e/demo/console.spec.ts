@@ -282,6 +282,32 @@ test("a job shows its settings, its last change and its runs", async ({
   await expect(runs.nth(7)).toContainText("Failed");
 });
 
+test("the runs of a job are ordered and filtered from their headers", async ({
+  page,
+}) => {
+  await page.goto("/jobs/certificates");
+  const table = page.locator("table");
+  const rows = table.locator("tbody tr");
+  const open = (name: string) =>
+    table.getByRole("columnheader", { name }).getByRole("button").click();
+  await expect(rows.nth(1)).toContainText("Manual by ana");
+  // The kinds alone, without who asked.
+  await open("Type");
+  await expect(page.getByRole("checkbox", { name: "ana" })).toHaveCount(0);
+  await page.getByRole("checkbox", { name: "Manual" }).check();
+  await expect(rows.filter({ hasNotText: "Manual" })).toHaveCount(0);
+  await expect(rows.filter({ hasText: "Manual by ana" })).not.toHaveCount(0);
+  await page.getByRole("button", { name: "Clear this filter" }).click();
+  await open("Result");
+  await page.getByRole("checkbox", { name: "Failed" }).check();
+  await expect(rows.filter({ hasNotText: "Failed" })).toHaveCount(0);
+  await page.getByRole("button", { name: "Clear this filter" }).click();
+  await open("Took");
+  await expect(
+    page.getByRole("button", { name: "Highest first" }),
+  ).toBeVisible();
+});
+
 test("a project never shows the token in its address", async ({ page }) => {
   for (const path of ["/projects", "/projects/scripts"]) {
     await page.goto(path);
