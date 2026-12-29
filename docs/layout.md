@@ -31,6 +31,7 @@ packages/
 ├── ui/               @opusprojects/ui
 │   └── src/
 │       ├── components/     AppShell, Page, Charts, Tree, Pagination, ListTable,
+│       │                   ColumnMenu (the menu of a column of ListTable),
 │       │                   Modal, InfoHint, Skeleton, ThemeSwitch, CodeView,
 │       │                   CopyField, DiffView, Detail, QuickSearch, SiteSearch,
 │       │                   RunButton
