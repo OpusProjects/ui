@@ -426,7 +426,11 @@ export function ListTable<T>({
                   key={column.key}
                   scope="col"
                   data-role={column.role}
-                  title={clips(column) ? column.label : undefined}
+                  // Not over a menu, which would show it on all it holds:
+                  // there the title is on the button alone.
+                  title={
+                    clips(column) && !column.sort ? column.label : undefined
+                  }
                   aria-sort={
                     column.sort && by?.key === column.key
                       ? by.down
@@ -440,6 +444,7 @@ export function ListTable<T>({
                     column.sort ? (
                       <ColumnMenu
                         label={column.label}
+                        title={clips(column) ? column.label : undefined}
                         orders={ordersOf(column, rows)}
                         down={by?.key === column.key ? by.down : null}
                         onOrder={(down) => sortBy(column.key, down)}

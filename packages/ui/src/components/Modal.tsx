@@ -59,6 +59,9 @@ export function Modal({
     // sits in the same React tree: its keys stop here, so Escape closes the
     // top dialog only, and Tab is kept by that one alone.
     e.stopPropagation();
+    // A menu open over it (a column's, in a table) is what Escape closes,
+    // which the browser does by itself. The next one closes the dialog.
+    if (e.key === "Escape" && menuOpen(e.currentTarget)) return;
     if (e.key === "Escape") {
       e.preventDefault();
       onClose();
@@ -88,7 +91,11 @@ export function Modal({
   return createPortal(
     <div
       className={styles.backdrop}
-      onMouseDown={(e) => e.target === e.currentTarget && onClose()}
+      onMouseDown={(e) => {
+        if (e.target !== e.currentTarget) return;
+        // With a menu open, a click outside closes that alone, as Escape.
+        if (!menuOpen(e.currentTarget)) onClose();
+      }}
     >
       <div
         ref={panel}
@@ -124,6 +131,10 @@ export function Modal({
     document.body,
   );
 }
+
+// Whether a menu that the browser shows over the page is open in there.
+const menuOpen = (dialog: Element) =>
+  dialog.querySelector(":popover-open") !== null;
 
 const FOCUSABLE = [
   "a[href]",

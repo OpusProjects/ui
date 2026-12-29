@@ -124,6 +124,14 @@ export function ComponentsPage() {
           footer={<Button onClick={() => setOpen(false)}>Done</Button>}
         >
           <p>Escape, or a click outside, closes it.</p>
+          <ListTable
+            columns={COLUMNS}
+            rows={VOLUMES.slice(0, 3)}
+            rowKey={(v) => v.name}
+            empty="No volumes."
+            noun="volumes"
+            name="few"
+          />
         </Modal>
       )}
       <KpiRow>
