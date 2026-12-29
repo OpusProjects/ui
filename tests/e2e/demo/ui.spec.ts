@@ -268,25 +268,122 @@ test("nothing is wider than a phone", async ({ page }) => {
   expect(overflow).toBe(0);
 });
 
-test("a click on a header orders the rows, and another turns them around", async ({
+test("a header opens a menu that orders the rows both ways", async ({
   page,
 }) => {
   const volumes = panel(page, "Volumes");
   const header = volumes.getByRole("columnheader", { name: "Volume" });
+  const button = header.getByRole("button", { name: "Volume" });
+  const menu = page.getByRole("dialog", { name: "Order and filter: Volume" });
   const first = volumes.locator("tbody tr").first();
-  await header.getByRole("button").click();
-  await expect(header).toHaveAttribute("aria-sort", "ascending");
-  await expect(first).toContainText("volume-0001");
   // From any page, back to the first one.
   await volumes.getByRole("button", { name: "Next volumes" }).click();
-  await header.getByRole("button").click();
+  await button.click();
+  await menu.getByRole("button", { name: "Z to A" }).click();
+  await expect(menu).toBeHidden();
   await expect(header).toHaveAttribute("aria-sort", "descending");
   await expect(first).toContainText("volume-1023");
   await expect(page).not.toHaveURL(/volumes-page/);
+  // The order in use is pressed, and has the focus.
+  await button.click();
+  const last = menu.getByRole("button", { name: "Z to A" });
+  await expect(last).toHaveAttribute("aria-pressed", "true");
+  await expect(last).toBeFocused();
+  await menu.getByRole("button", { name: "A to Z" }).click();
+  await expect(header).toHaveAttribute("aria-sort", "ascending");
+  await expect(first).toContainText("volume-0001");
+  // A number and a time have words of their own, and no filter unless asked.
   const used = volumes.getByRole("columnheader", { name: "Used" });
   await used.getByRole("button").click();
+  const orders = page.getByRole("dialog", { name: "Order: Used" });
+  await expect(orders.getByRole("button")).toHaveText([
+    "Lowest first",
+    "Highest first",
+  ]);
+  await orders.getByRole("button", { name: "Lowest first" }).click();
   await expect(header).not.toHaveAttribute("aria-sort");
-  await expect(first).toContainText("None");
+  await expect(first).toContainText("volume-0001");
+  await volumes.getByRole("button", { name: "Added" }).click();
+  await page.getByRole("button", { name: "Newest first" }).click();
+  await expect(first).toContainText("2026-10-27");
+});
+
+test("a column is narrowed to a text, and another to the values ticked", async ({
+  page,
+}) => {
+  const volumes = panel(page, "Volumes");
+  const rows = volumes.locator("tbody tr");
+  const open = (name: string) =>
+    volumes.getByRole("columnheader", { name }).getByRole("button").click();
+
+  await open("Volume");
+  const text = page.getByLabel("Volume contains");
+  await text.fill("VOLUME-000");
+  await expect(rows).toHaveCount(9);
+  await expect(volumes.getByRole("status")).toHaveText("Showing 9 of 1,023");
+  // Enter closes the menu, and leaves it closed.
+  await text.press("Enter");
+  await expect(text).toBeHidden();
+  await expect(
+    volumes.getByRole("button", { name: "Volume Filtered" }),
+  ).toBeFocused();
+
+  // Each value with the rows it would show, given the other filter; those
+  // with nothing there have a name too.
+  await open("Kind");
+  const menu = page.getByRole("dialog", { name: "Order and filter: Kind" });
+  await expect(menu.locator("label")).toHaveText([
+    "Cloud2",
+    "Disk3",
+    "None2",
+    "Tape2",
+  ]);
+  const before = await menu.boundingBox();
+  await menu.getByRole("checkbox", { name: "Disk" }).check();
+  await expect(rows).toHaveCount(3);
+  await menu.getByRole("checkbox", { name: "None" }).check();
+  await expect(rows).toHaveCount(5);
+  // It stays open, and doesn't move, to tick more.
+  expect((await menu.boundingBox())?.y).toBe(before?.y);
+  await menu.getByRole("button", { name: "Clear this filter" }).click();
+  await expect(rows).toHaveCount(9);
+
+  // With nothing left, the headers stay: they are the way back.
+  await open("Volume");
+  await text.fill("nothing like this");
+  await expect(rows).toHaveText("No row matches the filters.");
+  await page.keyboard.press("Escape");
+  await volumes.getByRole("button", { name: "Clear filters" }).click();
+  await expect(volumes.getByRole("status")).toHaveCount(0);
+  await expect(rows.first()).toContainText("volume-0001");
+});
+
+test("the menu of a header closes as any other, and stays in the window", async ({
+  page,
+}) => {
+  const volumes = panel(page, "Volumes");
+  const button = volumes.getByRole("button", { name: "Used" });
+  const menu = page.getByRole("dialog", { name: "Order: Used" });
+  // By the keyboard, and back to the header.
+  await button.press("Enter");
+  await expect(menu).toBeVisible();
+  await page.keyboard.press("Escape");
+  await expect(menu).toBeHidden();
+  await expect(button).toBeFocused();
+  // The header again, and a click anywhere else.
+  await button.click();
+  await button.click();
+  await expect(menu).toBeHidden();
+  await button.click();
+  await page.mouse.click(5, 5);
+  await expect(menu).toBeHidden();
+  // On a phone, the last column is at the edge.
+  await page.setViewportSize({ width: 390, height: 700 });
+  await button.click();
+  const box = (await menu.boundingBox())!;
+  expect(box.x).toBeGreaterThanOrEqual(0);
+  expect(box.x + box.width).toBeLessThanOrEqual(390);
+  expect(box.y + box.height).toBeLessThanOrEqual(700);
 });
 
 test("the row under the pointer lights up, and only that one", async ({

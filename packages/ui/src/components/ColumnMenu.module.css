@@ -1,0 +1,193 @@
+/* A header that opens its column's menu. Its icon always takes its place, so
+   the columns do not move when the order changes: strong on the column in
+   use, faint on the others, to say that there is something to click. */
+.header {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 0;
+  border: 0;
+  border-radius: 4px;
+  background: none;
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+}
+
+.header svg {
+  flex: none;
+  width: 14px;
+  height: 14px;
+}
+
+.header svg[data-idle] {
+  opacity: 0.45;
+}
+
+.header:hover,
+.header[aria-expanded="true"],
+[aria-sort] .header {
+  color: var(--uu-ink);
+}
+
+.header:hover svg[data-idle] {
+  opacity: 1;
+}
+
+/* Inside the button: the cell around it cuts what passes its edge. */
+.header:focus-visible {
+  outline: 2px solid var(--uu-accent);
+  outline-offset: -2px;
+}
+
+.header .on {
+  color: var(--uu-accent-strong);
+}
+
+/* The same box as the app's other menus. The browser places a popover in the
+   middle of the window: its own place is set when it opens. */
+.menu {
+  position: fixed;
+  inset: auto;
+  margin: 0;
+  padding: 6px;
+  border: 1px solid var(--uu-line);
+  border-radius: var(--uu-radius);
+  background: var(--uu-surface);
+  color: var(--uu-ink);
+  box-shadow: 0 4px 16px rgb(0 0 0 / 0.1);
+  font-size: 14px;
+  font-weight: 400;
+}
+
+.menu:popover-open {
+  display: flex;
+  flex-direction: column;
+}
+
+.item,
+.choice,
+.clear {
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: 8px;
+  padding: 7px 8px;
+  border: 0;
+  border-radius: var(--uu-radius-small);
+  background: none;
+  color: var(--uu-ink);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.item svg {
+  flex: none;
+  width: 16px;
+  height: 16px;
+  color: var(--uu-ink-soft);
+}
+
+.item:hover,
+.item:focus-visible,
+.choice:hover,
+.choice:focus-within,
+.clear:hover,
+.clear:focus-visible {
+  background: color-mix(in srgb, var(--uu-accent) 12%, transparent);
+  outline: none;
+}
+
+.item[aria-pressed="true"],
+.item[aria-pressed="true"] svg,
+.clear {
+  color: var(--uu-accent-strong);
+}
+
+.item[aria-pressed="true"] {
+  font-weight: 500;
+}
+
+.line {
+  width: 100%;
+  margin: 6px 0;
+  border: 0;
+  border-top: 1px solid var(--uu-line);
+}
+
+.search {
+  position: relative;
+  margin: 2px;
+}
+
+.search svg {
+  position: absolute;
+  top: 50%;
+  left: 10px;
+  width: 15px;
+  height: 15px;
+  color: var(--uu-ink-soft);
+  transform: translateY(-50%);
+  pointer-events: none;
+}
+
+.search input {
+  width: 100%;
+  padding: 6px 10px 6px 32px;
+  border: 1px solid var(--uu-line-strong);
+  border-radius: var(--uu-radius-small);
+  background: var(--uu-surface);
+  color: var(--uu-ink);
+  font: inherit;
+}
+
+.search input:focus-visible {
+  border-color: var(--uu-accent);
+}
+
+/* Many values scroll inside the menu; the orders stay where they are. */
+.choices {
+  display: flex;
+  flex: 0 1 auto;
+  flex-direction: column;
+  min-height: 0;
+  max-height: 300px;
+  overflow-y: auto;
+}
+
+.choice input {
+  flex: none;
+  width: 15px;
+  height: 15px;
+  margin: 0;
+  accent-color: var(--uu-accent);
+  cursor: pointer;
+}
+
+.value {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.count {
+  color: var(--uu-ink-soft);
+  font-size: 13px;
+  font-variant-numeric: tabular-nums;
+}
+
+.clear {
+  margin-top: 4px;
+}
+
+/* Up to a phone or a small tablet: taller, since a finger needs the room. */
+@media (max-width: 760px) {
+  .item,
+  .choice,
+  .clear {
+    padding-block: 10px;
+  }
+}

@@ -1,5 +1,12 @@
 import { useLayoutEffect, useRef, useState, type ReactNode } from "react";
-import { ArrowDown, ArrowUp } from "lucide-react";
+import { frameStyles } from "./Common";
+import {
+  ColumnMenu,
+  isFiltered,
+  type ColumnChoice,
+  type ColumnFilter,
+} from "./ColumnMenu";
+import { formatCount } from "../lib/format";
 import { Pagination, usePagination } from "./Pagination";
 import styles from "./ListTable.module.css";
 
@@ -18,9 +25,77 @@ export interface ListColumn<T> {
   numeric?: boolean;
   // A cell's text when it is cut short: the whole of it, on hover.
   title?: (row: T) => string | undefined;
-  // What the rows are ordered by when the header is clicked: text A to Z,
-  // numbers (a time too) from the least. Absent, the header is plain text.
+  // What the rows are ordered by, from the menu that its header opens: text
+  // A to Z, numbers (a time too) from the least. Absent, the header is plain
+  // text.
   sort?: (row: T) => string | number | null | undefined;
+  // `sort` is a time, in seconds or milliseconds: the menu says "Newest
+  // first" and not "Highest first".
+  time?: boolean;
+  // A filter in the same menu: "text" looks for what is written, for a column
+  // of many values; "choice" lists the values to tick, for one of few.
+  filter?: "text" | "choice";
+  // What the filter looks at, when it is not what `sort` gives: the words
+  // that the cell shows.
+  filterBy?: (row: T) => string | null | undefined;
+}
+
+// What a row says in a column, for its filter. Among values to tick, the rows
+// with nothing there need a name; a text is never found in them.
+const wordOf = <T,>(column: ListColumn<T>, row: T) =>
+  String((column.filterBy ?? column.sort)?.(row) ?? "") ||
+  (column.filter === "choice" ? "None" : "");
+
+type Filters = Record<string, ColumnFilter>;
+
+// The rows that pass every filter, but that of the column `except`.
+function passing<T>(
+  rows: T[],
+  columns: ListColumn<T>[],
+  filters: Filters,
+  except?: string,
+) {
+  const used = columns.filter(
+    (c) => c.filter && c.key !== except && isFiltered(filters[c.key]),
+  );
+  if (used.length === 0) return rows;
+  return rows.filter((row) =>
+    used.every((column) => {
+      const { text, chosen } = filters[column.key];
+      const word = wordOf(column, row);
+      return chosen?.length
+        ? chosen.includes(word)
+        : word.toLowerCase().includes((text ?? "").trim().toLowerCase());
+    }),
+  );
+}
+
+// The values of a column to choose from, each with how many rows would show:
+// those the other filters let through. One that was chosen stays, though no
+// row has it any more, so that it can be taken off.
+function choicesOf<T>(
+  rows: T[],
+  columns: ListColumn<T>[],
+  filters: Filters,
+  column: ListColumn<T>,
+): ColumnChoice[] {
+  const counts = new Map<string, number>();
+  for (const row of rows) counts.set(wordOf(column, row), 0);
+  for (const value of filters[column.key]?.chosen ?? []) counts.set(value, 0);
+  for (const row of passing(rows, columns, filters, column.key)) {
+    const word = wordOf(column, row);
+    counts.set(word, (counts.get(word) ?? 0) + 1);
+  }
+  return [...counts]
+    .map(([value, count]) => ({ value, count }))
+    .sort((a, b) => asRead(a.value, b.value));
+}
+
+// What the two orders of a column are called.
+function ordersOf<T>(column: ListColumn<T>, rows: T[]): [string, string] {
+  if (column.time) return ["Oldest first", "Newest first"];
+  const numbers = rows.some((row) => typeof column.sort?.(row) === "number");
+  return numbers ? ["Lowest first", "Highest first"] : ["A to Z", "Z to A"];
 }
 
 // The column the rows are ordered by, and whether from the last to the first.
@@ -28,6 +103,10 @@ export interface ListSort {
   key: string;
   down: boolean;
 }
+
+// Text as people read it: web2 before web10, whatever the case.
+const asRead = (a: string, b: string) =>
+  a.localeCompare(b, undefined, { numeric: true, sensitivity: "base" });
 
 // The rows in the order of one column. Text is compared as people read it
 // (web2 before web10, whatever the case), and a row with nothing there goes
@@ -43,10 +122,7 @@ function ordered<T>(rows: T[], columns: ListColumn<T>[], by: ListSort | null) {
     const order =
       typeof x === "number" && typeof y === "number"
         ? x - y
-        : String(x).localeCompare(String(y), undefined, {
-            numeric: true,
-            sensitivity: "base",
-          });
+        : asRead(String(x), String(y));
     return by.down ? -order : order;
   });
 }
@@ -228,25 +304,31 @@ export function ListTable<T>({
   // The table's key in the address (?history-page=2): its title, lowercase,
   // which is the noun unless the title says something else ("History").
   name?: string;
-  // The order the table opens in, until a header is clicked. Absent, the
+  // The order the table opens in, until another is chosen. Absent, the
   // rows keep the order they are given in.
   sorted?: ListSort | null;
 }) {
   const [by, setBy] = useState(sorted);
+  const [filters, setFilters] = useState<Filters>({});
+  const kept = passing(rows, columns, filters);
+  const filtered = columns.some((c) => c.filter && isFiltered(filters[c.key]));
   // How many rows fit in the window, from where this table starts on its page:
   // measured once, when its first rows are there, before they are painted.
   const [fitting, setFitting] = useState<number>();
   // Every table pages, inside its panel, once it has more rows than the
   // smallest page; below that the pager does not show at all.
   const { shown, pager } = usePagination(
-    ordered(rows, columns, by),
+    ordered(kept, columns, by),
     `table:${noun}`,
     { url: name, fitting },
   );
-  // A to Z first, the other way around on the next click, and always from
-  // the first page: the rows on this one are others now.
-  const sortBy = (key: string) => {
-    setBy({ key, down: by?.key === key && !by.down });
+  // Always from the first page: the rows on this one are others now.
+  const sortBy = (key: string, down: boolean) => {
+    setBy({ key, down });
+    pager.onPage(0);
+  };
+  const filterBy = (next: Filters) => {
+    setFilters(next);
     pager.onPage(0);
   };
 
@@ -356,18 +438,21 @@ export function ListTable<T>({
                   {fit(
                     i,
                     column.sort ? (
-                      <button
-                        type="button"
-                        className={styles.sort}
-                        onClick={() => sortBy(column.key)}
-                      >
-                        {column.label}
-                        {by?.key === column.key && by.down ? (
-                          <ArrowDown aria-hidden />
-                        ) : (
-                          <ArrowUp aria-hidden />
-                        )}
-                      </button>
+                      <ColumnMenu
+                        label={column.label}
+                        orders={ordersOf(column, rows)}
+                        down={by?.key === column.key ? by.down : null}
+                        onOrder={(down) => sortBy(column.key, down)}
+                        filter={filters[column.key]}
+                        choices={
+                          column.filter === "choice"
+                            ? choicesOf(rows, columns, filters, column)
+                            : column.filter && null
+                        }
+                        onFilter={(filter) =>
+                          filterBy({ ...filters, [column.key]: filter })
+                        }
+                      />
                     ) : (
                       column.label
                     ),
@@ -378,6 +463,13 @@ export function ListTable<T>({
             </tr>
           </thead>
           <tbody>
+            {kept.length === 0 && (
+              <tr>
+                <td colSpan={columns.length} className={styles.soft}>
+                  No row matches the filters.
+                </td>
+              </tr>
+            )}
             {shown.map((row) => (
               <tr key={rowKey(row)}>
                 {columns.map((column, i) => {
@@ -409,6 +501,20 @@ export function ListTable<T>({
           </tbody>
         </table>
       </div>
+      {filtered && (
+        <div className={styles.filtered}>
+          <span role="status">
+            Showing {formatCount(kept.length)} of {formatCount(rows.length)}
+          </span>
+          <button
+            type="button"
+            className={frameStyles.button}
+            onClick={() => filterBy({})}
+          >
+            Clear filters
+          </button>
+        </div>
+      )}
       <div className={styles.footer}>
         <Pagination {...pager} noun={noun} />
       </div>

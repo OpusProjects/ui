@@ -34,11 +34,16 @@ import { ICONS } from "../icons";
 interface Volume {
   name: string;
   used: number;
+  kind: string | null;
+  // In milliseconds, as Date takes it.
+  added: number;
 }
 
 const VOLUMES: Volume[] = Array.from({ length: 1023 }, (_, i) => ({
   name: `volume-${String(i + 1).padStart(4, "0")}`,
   used: ((i * 37) % 100) * 1_000_000_000,
+  kind: ["Disk", "Tape", "Cloud", null][i % 4],
+  added: Date.UTC(2026, 0, 1 + ((i * 11) % 300)),
 }));
 
 const COLUMNS: ListColumn<Volume>[] = [
@@ -48,6 +53,7 @@ const COLUMNS: ListColumn<Volume>[] = [
     role: "name",
     title: (v) => v.name,
     sort: (v) => v.name,
+    filter: "text",
     render: (v) => (
       <ListName
         name={v.name}
@@ -58,6 +64,20 @@ const COLUMNS: ListColumn<Volume>[] = [
         }
       />
     ),
+  },
+  {
+    key: "kind",
+    label: "Kind",
+    sort: (v) => v.kind,
+    filter: "choice",
+    render: (v) => v.kind ?? <ListSoft>None</ListSoft>,
+  },
+  {
+    key: "added",
+    label: "Added",
+    sort: (v) => v.added,
+    time: true,
+    render: (v) => new Date(v.added).toISOString().slice(0, 10),
   },
   {
     key: "used",

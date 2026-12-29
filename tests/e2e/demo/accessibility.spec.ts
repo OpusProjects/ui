@@ -51,6 +51,26 @@ for (const { name, theme, width } of SCREENS) {
   }
 }
 
+for (const colorScheme of ["light", "dark"] as const) {
+  test(`the menu of a column is accessible, open, ${colorScheme}`, async ({
+    page,
+  }) => {
+    await page.emulateMedia({ colorScheme, reducedMotion: "reduce" });
+    await page.goto("/components");
+    const wrong = async () =>
+      (await new AxeBuilder({ page }).withTags(RULES).analyze()).violations.map(
+        (v) => `${v.id}: ${v.nodes.map((n) => n.target).join(" | ")}`,
+      );
+    await page.getByRole("button", { name: "Volume", exact: true }).click();
+    await page.getByLabel("Volume contains").fill("volume-00");
+    expect(await wrong()).toEqual([]);
+    await page.keyboard.press("Escape");
+    await page.getByRole("button", { name: "Kind", exact: true }).click();
+    await page.getByRole("checkbox", { name: "Tape" }).check();
+    expect(await wrong()).toEqual([]);
+  });
+}
+
 test("the dialog and the search are accessible, open", async ({ page }) => {
   await page.emulateMedia({ reducedMotion: "reduce" });
   await page.goto("/components");
