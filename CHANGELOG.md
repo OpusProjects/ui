@@ -7,6 +7,13 @@ adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 `@opusprojects/ui` and `@opusprojects/console` share the version of this repository, and each app
 pins the release it was tested with.
 
+## [0.13.0](https://github.com/OpusProjects/ui/compare/v0.12.1...v0.13.0) (2026-12-29)
+
+
+### Added
+
+* order and filter a table from the menu of its headers ([#103](https://github.com/OpusProjects/ui/issues/103)) ([8dc3bd8](https://github.com/OpusProjects/ui/commit/8dc3bd8b8a4a137a87b83c38582739d431665ccf))
+
 ## [0.12.1](https://github.com/OpusProjects/ui/compare/v0.12.0...v0.12.1) (2026-12-28)
 
 
