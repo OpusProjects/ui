@@ -7,6 +7,18 @@ adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 `@opusprojects/ui` and `@opusprojects/console` share the version of this repository, and each app
 pins the release it was tested with.
 
+## [0.14.0](https://github.com/OpusProjects/ui/compare/v0.13.0...v0.14.0) (2026-12-29)
+
+
+### Added
+
+* order and filter the history of runs from its headers ([#106](https://github.com/OpusProjects/ui/issues/106)) ([2a66326](https://github.com/OpusProjects/ui/commit/2a66326cbc09838e8d7981f60c6f4d19b5d71d06))
+
+
+### Fixed
+
+* close only the menu of a column in a dialog ([#105](https://github.com/OpusProjects/ui/issues/105)) ([6f10b98](https://github.com/OpusProjects/ui/commit/6f10b98f792ccab82a96d158405aa8fa00c440dc))
+
 ## [0.13.0](https://github.com/OpusProjects/ui/compare/v0.12.1...v0.13.0) (2026-12-29)
 
 
