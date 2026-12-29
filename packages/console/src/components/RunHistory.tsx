@@ -37,8 +37,9 @@ const TRIGGERS: Record<string, string> = {
   startup: "Startup",
   check: "Before a check",
 };
+const triggerWord = (run: RunLike) => TRIGGERS[run.trigger] ?? run.trigger;
 const triggerOf = (run: RunLike) => {
-  const word = TRIGGERS[run.trigger] ?? run.trigger;
+  const word = triggerWord(run);
   return run.by ? `${word} by ${run.by}` : word;
 };
 
@@ -100,11 +101,23 @@ export function RunHistory({
   gitUrl?: string;
 }) {
   const failed = (run: RunLike) => run.error != null;
+  const resultOf = (run: RunLike) =>
+    failed(run) ? "Failed" : kind === "sync" ? "Synced" : "Pulled";
   const columns: ListColumn<RunLike>[] = [
-    { key: "type", label: "Type", render: triggerOf },
+    {
+      key: "type",
+      label: "Type",
+      sort: triggerOf,
+      filter: "choice",
+      // Without who asked: a few kinds to tick, however many people.
+      filterBy: triggerWord,
+      render: triggerOf,
+    },
     {
       key: "when",
       label: "When",
+      sort: (run) => run.started_at,
+      time: true,
       render: (run) => (
         <span title={startedAt(run.started_at)}>
           {run.age_seconds != null ? (
@@ -120,12 +133,19 @@ export function RunHistory({
           {
             key: "covered",
             label: "Covered",
+            sort: (run: RunLike) => coveredOf(run.scope),
+            filter: "text" as const,
+            // Every host, those that the cell leaves out too.
+            filterBy: (run: RunLike) =>
+              `${coveredOf(run.scope)} ${hostsOf(run.scope)?.join(", ") ?? ""}`,
             title: (run: RunLike) => coveredTitle(run.scope),
             render: (run: RunLike) => coveredOf(run.scope),
           },
           {
             key: "detail",
             label: "Brought",
+            sort: (run: RunLike) => run.error ?? broughtOf(run),
+            filter: "text" as const,
             title: (run: RunLike) => run.error ?? broughtOf(run),
             render: (run: RunLike) =>
               failed(run) ? (
@@ -139,6 +159,11 @@ export function RunHistory({
           {
             key: "commit",
             label: "Commit",
+            sort: (run: RunLike) => run.error ?? run.revision,
+            filter: "text" as const,
+            // Both ends of a pull that moved it.
+            filterBy: (run: RunLike) =>
+              run.error ?? `${run.revision_before ?? ""} ${run.revision ?? ""}`,
             title: (run: RunLike) => run.error ?? undefined,
             render: (run: RunLike) =>
               failed(run) ? (
@@ -169,21 +194,21 @@ export function RunHistory({
     {
       key: "took",
       label: "Took",
+      sort: (run) => run.duration_ms,
       numeric: true,
       render: (run) => formatDuration(run.duration_ms / 1000),
     },
     {
       key: "result",
       label: "Result",
+      sort: resultOf,
+      filter: "choice",
       role: "state",
       render: (run) =>
         failed(run) ? (
-          <HealthPill state="failing" labels={{ failing: "Failed" }} />
+          <HealthPill state="failing" labels={{ failing: resultOf(run) }} />
         ) : (
-          <HealthPill
-            state="fresh"
-            labels={{ fresh: kind === "sync" ? "Synced" : "Pulled" }}
-          />
+          <HealthPill state="fresh" labels={{ fresh: resultOf(run) }} />
         ),
     },
   ];
